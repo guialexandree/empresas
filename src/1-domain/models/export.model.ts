@@ -1,5 +1,4 @@
-export type ExportStatus =
-  'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | 'CANCELLED'
+import { ExportStatus } from '@/1-domain/models/export-status.enum'
 export interface ExportProps {
   id: string
   status: ExportStatus

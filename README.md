@@ -16,7 +16,7 @@ O Compose executa as migrações antes de iniciar a API e os dois workers. A doc
 
 As migrações ficam em `src/3-infra/migrations`, uma por tabela. Em bases criadas pelas duas migrações antigas, o comando de migração atualiza apenas o histórico aplicado; os dados existentes são preservados.
 
-As rotas de escrita, importação, exportação e histórico exigem o cabeçalho `x-admin-key` com o valor de `ADMIN_API_KEY`. As consultas de empresas e estabelecimentos são públicas nesta versão.
+As rotas de importação, exportação e histórico exigem o cabeçalho `x-admin-key` com o valor de `ADMIN_API_KEY`. As consultas de empresas e estabelecimentos são públicas nesta versão.
 
 ## Importar uma competência
 
@@ -42,7 +42,7 @@ O layout de colunas segue os [metadados oficiais do CNPJ](https://www.gov.br/rec
 
 ## Consultar e exportar
 
-`GET /companies` e `GET /establishments` aceitam filtros combinados, `pagina` e `tamanhoPagina` (máximo 100). A resposta segue o projeto de referência: `lista`, `pagina`, `tamanhoPagina` e `totalRegistros`. `GET /companies/:cnpjBasico` e `GET /establishments/:cnpj` buscam registros individuais. `POST` e `PATCH` fazem alterações locais separadas da base oficial.
+`GET /companies` e `GET /establishments` aceitam filtros combinados, `pagina` e `tamanhoPagina` (máximo 100). A resposta segue o projeto de referência: `lista`, `pagina`, `tamanhoPagina` e `totalRegistros`. `GET /companies/:cnpjBasico` e `GET /establishments/:cnpj` buscam registros individuais. O catálogo é somente leitura; os registros entram pelo worker de importação.
 
 ```http
 POST /exports/preview
@@ -61,7 +61,7 @@ Arquivos parciais não são expostos. `EXPORT_RETENTION_DAYS` remove arquivos co
 
 ## Capacidade e operação
 
-Os dados oficiais são versionados por competência e o ponteiro da base publicada muda numa transação. As alterações locais e o histórico não dependem desse ponteiro. Reserve armazenamento para a competência publicada, uma competência nova, uma competência de rollback, índices, WAL, arquivos temporários e CSVs. Como ponto de partida, planeje **ao menos quatro vezes** o tamanho medido de uma competência completa e ajuste com `pg_total_relation_size`, volume de WAL e tamanho das exportações reais.
+Os dados oficiais são versionados por competência e o ponteiro da base publicada muda numa transação. O histórico de exportações não depende desse ponteiro. Tabelas locais de versões anteriores permanecem no banco para preservar seus dados, mas não participam das consultas. Reserve armazenamento para a competência publicada, uma competência nova, uma competência de rollback, índices, WAL, arquivos temporários e CSVs. Como ponto de partida, planeje **ao menos quatro vezes** o tamanho medido de uma competência completa e ajuste com `pg_total_relation_size`, volume de WAL e tamanho das exportações reais.
 
 Os filtros principais têm índices em PostgreSQL. Consultas sem filtros e `COUNT(*)` exato podem ser caras em dezenas de milhões de linhas; monitore o plano com `EXPLAIN (ANALYZE, BUFFERS)` e configure limites de tempo e recursos conforme a infraestrutura. As consultas HTTP ainda usam paginação por deslocamento; para percorrer páginas muito profundas, use exportação por streaming até uma API de cursor ser adicionada. Não há descoberta automática de ZIPs, prévia assíncrona nem limpeza automática de competências antigas nesta versão.
 

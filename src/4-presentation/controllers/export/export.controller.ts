@@ -46,14 +46,17 @@ export class ExportController {
     private readonly commands: ValidatingCommandBus,
     private readonly queries: QueryBus,
   ) {}
-  @Post() @ApiBody({ type: CreateExportDto }) create(
-    @Body() body: CreateExportDto,
-  ) {
+
+  @Post()
+  @ApiBody({ type: CreateExportDto })
+  create(@Body() body: CreateExportDto) {
     return this.commands.execute(new CreateExportCommand(body))
   }
-  @Post('preview') @HttpCode(200) @ApiBody({ type: PreviewExportDto }) preview(
-    @Body() body: PreviewExportDto,
-  ) {
+
+  @Post('preview')
+  @HttpCode(200)
+  @ApiBody({ type: PreviewExportDto })
+  preview(@Body() body: PreviewExportDto) {
     return this.queries.execute(
       new GetExportPreviewQuery(
         parseFilters(body.filters),
@@ -61,13 +64,19 @@ export class ExportController {
       ),
     )
   }
-  @Get() list() {
+
+  @Get()
+  list() {
     return this.queries.execute(new GetExportsQuery())
   }
-  @Get(':id') get(@Param('id', ParseUUIDPipe) id: string) {
+
+  @Get(':id')
+  get(@Param('id', ParseUUIDPipe) id: string) {
     return this.queries.execute(new GetExportQuery(id))
   }
-  @Get(':id/items') items(
+
+  @Get(':id/items')
+  items(
     @Param('id', ParseUUIDPipe) id: string,
     @Query() query: Record<string, unknown>,
   ) {
@@ -76,17 +85,21 @@ export class ExportController {
       new GetExportItemsQuery(id, page.pagina, page.tamanhoPagina),
     )
   }
-  @Post(':id/cancel') @HttpCode(200) cancel(
-    @Param('id', ParseUUIDPipe) id: string,
-  ) {
+
+  @Post(':id/cancel')
+  @HttpCode(200)
+  cancel(@Param('id', ParseUUIDPipe) id: string) {
     return this.commands.execute(new CancelExportCommand(id))
   }
-  @Post(':id/retry') @HttpCode(200) retry(
-    @Param('id', ParseUUIDPipe) id: string,
-  ) {
+
+  @Post(':id/retry')
+  @HttpCode(200)
+  retry(@Param('id', ParseUUIDPipe) id: string) {
     return this.commands.execute(new RetryExportCommand(id))
   }
-  @Get(':id/download') async download(
+
+  @Get(':id/download')
+  async download(
     @Param('id', ParseUUIDPipe) id: string,
     @Res() response: Response,
   ) {

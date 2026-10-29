@@ -1,30 +1,61 @@
 import { Establishment } from '@/1-domain/entities/establishment/establishment'
 import { EstablishmentProps } from '@/1-domain/models/establishment.model'
-import { snake, toSnake, toCamel } from '@/3-infra/database/mapper/mapper-utils'
+
+type EstablishmentRow = {
+  cnpj_basico: string
+  cnpj_ordem: string
+  cnpj_dv: string
+  cnpj: string
+  identificador_matriz_filial?: string | null
+  nome_fantasia?: string | null
+  situacao_cadastral?: string | null
+  data_situacao_cadastral?: string | null
+  motivo_situacao_cadastral?: string | null
+  nome_cidade_exterior?: string | null
+  pais?: string | null
+  data_inicio_atividade?: string | null
+  cnae_fiscal_principal?: string | null
+  cnae_fiscal_secundaria?: string | null
+  tipo_logradouro?: string | null
+  logradouro?: string | null
+  numero?: string | null
+  complemento?: string | null
+  bairro?: string | null
+  cep?: string | null
+  uf?: string | null
+  municipio?: string | null
+  ddd1?: string | null
+  telefone1?: string | null
+  ddd2?: string | null
+  telefone2?: string | null
+  ddd_fax?: string | null
+  fax?: string | null
+  correio_eletronico?: string | null
+  situacao_especial?: string | null
+  data_situacao_especial?: string | null
+}
 
 export class EstablishmentMapper {
   toDomain(data: Record<string, unknown>): Establishment {
-    return Establishment.restaurar(
-      toCamel(data) as unknown as EstablishmentProps,
-    )
+    return Establishment.restaurar(this.toDto(data))
   }
   toPersistence(establishment: Establishment): Record<string, unknown> {
-    return toSnake({
-      cnpjBasico: establishment.cnpjBasico,
-      cnpjOrdem: establishment.cnpjOrdem,
-      cnpjDv: establishment.cnpjDv,
+    return {
+      cnpj_basico: establishment.cnpjBasico,
+      cnpj_ordem: establishment.cnpjOrdem,
+      cnpj_dv: establishment.cnpjDv,
       cnpj: establishment.id,
-      identificadorMatrizFilial: establishment.identificadorMatrizFilial,
-      nomeFantasia: establishment.nomeFantasia,
-      situacaoCadastral: establishment.situacaoCadastral,
-      dataSituacaoCadastral: establishment.dataSituacaoCadastral,
-      motivoSituacaoCadastral: establishment.motivoSituacaoCadastral,
-      nomeCidadeExterior: establishment.nomeCidadeExterior,
+      identificador_matriz_filial: establishment.identificadorMatrizFilial,
+      nome_fantasia: establishment.nomeFantasia,
+      situacao_cadastral: establishment.situacaoCadastral,
+      data_situacao_cadastral: establishment.dataSituacaoCadastral,
+      motivo_situacao_cadastral: establishment.motivoSituacaoCadastral,
+      nome_cidade_exterior: establishment.nomeCidadeExterior,
       pais: establishment.pais,
-      dataInicioAtividade: establishment.dataInicioAtividade,
-      cnaeFiscalPrincipal: establishment.cnaeFiscalPrincipal,
-      cnaeFiscalSecundaria: establishment.cnaeFiscalSecundaria,
-      tipoLogradouro: establishment.tipoLogradouro,
+      data_inicio_atividade: establishment.dataInicioAtividade,
+      cnae_fiscal_principal: establishment.cnaeFiscalPrincipal,
+      cnae_fiscal_secundaria: establishment.cnaeFiscalSecundaria,
+      tipo_logradouro: establishment.tipoLogradouro,
       logradouro: establishment.logradouro,
       numero: establishment.numero,
       complemento: establishment.complemento,
@@ -36,21 +67,47 @@ export class EstablishmentMapper {
       telefone1: establishment.telefone1,
       ddd2: establishment.ddd2,
       telefone2: establishment.telefone2,
-      dddFax: establishment.dddFax,
+      ddd_fax: establishment.dddFax,
       fax: establishment.fax,
-      correioEletronico: establishment.correioEletronico,
-      situacaoEspecial: establishment.situacaoEspecial,
-      dataSituacaoEspecial: establishment.dataSituacaoEspecial,
-    })
+      correio_eletronico: establishment.correioEletronico,
+      situacao_especial: establishment.situacaoEspecial,
+      data_situacao_especial: establishment.dataSituacaoEspecial,
+    }
   }
-  toPersistencePatch(
-    establishment: Establishment,
-    keys: string[],
-  ): Record<string, unknown> {
-    const data = this.toPersistence(establishment)
-    return Object.fromEntries(keys.map((key) => [snake(key), data[snake(key)]]))
-  }
-  toDto(data: Record<string, unknown>): Record<string, unknown> {
-    return toCamel(data)
+  toDto(data: Record<string, unknown>): EstablishmentProps {
+    const row = data as EstablishmentRow
+    return {
+      cnpjBasico: row.cnpj_basico,
+      cnpjOrdem: row.cnpj_ordem,
+      cnpjDv: row.cnpj_dv,
+      cnpj: row.cnpj,
+      identificadorMatrizFilial: row.identificador_matriz_filial,
+      nomeFantasia: row.nome_fantasia,
+      situacaoCadastral: row.situacao_cadastral,
+      dataSituacaoCadastral: row.data_situacao_cadastral,
+      motivoSituacaoCadastral: row.motivo_situacao_cadastral,
+      nomeCidadeExterior: row.nome_cidade_exterior,
+      pais: row.pais,
+      dataInicioAtividade: row.data_inicio_atividade,
+      cnaeFiscalPrincipal: row.cnae_fiscal_principal,
+      cnaeFiscalSecundaria: row.cnae_fiscal_secundaria,
+      tipoLogradouro: row.tipo_logradouro,
+      logradouro: row.logradouro,
+      numero: row.numero,
+      complemento: row.complemento,
+      bairro: row.bairro,
+      cep: row.cep,
+      uf: row.uf,
+      municipio: row.municipio,
+      ddd1: row.ddd1,
+      telefone1: row.telefone1,
+      ddd2: row.ddd2,
+      telefone2: row.telefone2,
+      dddFax: row.ddd_fax,
+      fax: row.fax,
+      correioEletronico: row.correio_eletronico,
+      situacaoEspecial: row.situacao_especial,
+      dataSituacaoEspecial: row.data_situacao_especial,
+    }
   }
 }

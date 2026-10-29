@@ -1,11 +1,8 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs'
-import { NotFoundException } from '@nestjs/common'
+import { NotFoundException, ServiceUnavailableException } from '@nestjs/common'
 import { IUnitOfWork } from '@/3-infra/database/unit-of-work'
-import {
-  establishmentCte,
-  getPublishedCompetence,
-} from '@/3-infra/database/queries/catalog.sql'
 import { EstablishmentMapper } from '@/3-infra/database/mapper/establishment.mapper'
+import { EstablishmentEntity } from '@/3-infra/database/typeorm/entities/establishment.entity'
 export class GetEstablishmentQuery {
   constructor(public readonly cnpj: string) {}
 }
@@ -16,11 +13,20 @@ export class GetEstablishmentQueryHandler implements IQueryHandler<GetEstablishm
   async execute(query: GetEstablishmentQuery) {
     if (!/^\d{14}$/.test(query.cnpj))
       throw new NotFoundException('Estabelecimento não encontrado')
-    const competencia = await getPublishedCompetence(this.uow.manager)
-    const [row] = await this.uow.manager.query(
-      `WITH ${establishmentCte} SELECT data FROM establishments WHERE cnpj=$2`,
-      [competencia, query.cnpj],
+    const [published] = await this.uow.manager.query(
+      'SELECT competencia FROM base_publicada WHERE id=1',
     )
+    if (!published?.competencia)
+      throw new ServiceUnavailableException('Nenhuma competência publicada')
+    const row = await this.uow.manager
+      .getRepository(EstablishmentEntity)
+      .createQueryBuilder('establishment')
+      .select("to_jsonb(establishment)-'competencia'", 'data')
+      .where('establishment.competencia = :competencia', {
+        competencia: published.competencia.trim(),
+      })
+      .andWhere('establishment.cnpj = :cnpj', { cnpj: query.cnpj })
+      .getRawOne<{ data: Record<string, unknown> }>()
     if (!row) throw new NotFoundException('Estabelecimento não encontrado')
     return this.mapper.toDto(row.data)
   }

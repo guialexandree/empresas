@@ -1,5 +1,4 @@
-export type ImportStatus =
-  'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | 'CANCELLED'
+import { ImportStatus } from '@/1-domain/models/import-status.enum'
 export interface ImportFile {
   type: 'companies' | 'establishments'
   location: string

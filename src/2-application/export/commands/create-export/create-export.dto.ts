@@ -19,6 +19,7 @@ export class PreviewExportDto {
   @ValidateNested()
   @Type(() => CatalogFiltersDto)
   filters!: CatalogFiltersDto
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsInt()
@@ -26,8 +27,12 @@ export class PreviewExportDto {
   @Max(36500)
   excludeExportedWithinDays?: number
 }
+
 export class CreateExportDto extends PreviewExportDto {
-  @ApiProperty({ enum: ['CSV'] }) @IsIn(['CSV']) format!: 'CSV'
+  @ApiProperty({ enum: ['CSV'] })
+  @IsIn(['CSV'])
+  format!: 'CSV'
+
   @ApiPropertyOptional({ type: [String] })
   @IsOptional()
   @IsArray()

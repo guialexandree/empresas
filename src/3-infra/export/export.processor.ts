@@ -7,8 +7,11 @@ import { createWriteStream } from 'node:fs'
 import { mkdir, open, rename, stat, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import { once } from 'node:events'
-import { buildSelection } from '@/3-infra/database/queries/build-selection'
+import { ExportStatus } from '@/1-domain/models/export-status.enum'
 import { parseFilters } from '@/2-application/shared/queries/catalog-filters'
+import { applyCatalogFilters } from '@/3-infra/database/typeorm/catalog-filters'
+import { CompanyEntity } from '@/3-infra/database/typeorm/entities/company.entity'
+import { EstablishmentEntity } from '@/3-infra/database/typeorm/entities/establishment.entity'
 import {
   defaultExportColumns,
   exportColumns,
@@ -81,7 +84,11 @@ export class ExportProcessor {
         await this.db.query(
           `UPDATE exportacoes SET status=$2,erro=$3,arquivo=NULL,atualizada_em=now(),finalizada_em=now()
           WHERE id=$1`,
-          [job.id, row?.cancelar ? 'CANCELLED' : 'FAILED', String(error)],
+          [
+            job.id,
+            row?.cancelar ? ExportStatus.CANCELLED : ExportStatus.FAILED,
+            String(error),
+          ],
         )
         this.logger.error(`Exportação ${job.id}: ${String(error)}`)
       }
@@ -115,14 +122,42 @@ export class ExportProcessor {
         )
       )[0].referencia_em,
     )
-    const selection = buildSelection(
-      job.competencia,
-      parseFilters(job.filtros),
-      job.excluir_dias,
-      reference,
-    )
+    const builder = this.db
+      .getRepository(EstablishmentEntity)
+      .createQueryBuilder('establishment')
+      .innerJoin(
+        CompanyEntity,
+        'company',
+        'company.competencia = establishment.competencia AND company.cnpj_basico = establishment.cnpj_basico',
+      )
+      .select('establishment.cnpj', 'cnpj')
+      .addSelect("to_jsonb(establishment)-'competencia'", 'establishment')
+      .addSelect("to_jsonb(company)-'competencia'", 'company')
+      .where('establishment.competencia = :competencia', {
+        competencia: job.competencia,
+      })
+    applyCatalogFilters(builder, parseFilters(job.filtros))
+    if (job.excluir_dias !== null)
+      builder.andWhere(
+        `NOT EXISTS (
+          SELECT 1 FROM exportacao_itens item
+          JOIN exportacoes exportacao ON exportacao.id = item.exportacao_id
+          WHERE item.cnpj = establishment.cnpj
+            AND exportacao.status = :completed
+            AND item.exportado_em >= :reference::timestamptz - (:days::int * interval '1 day')
+            AND item.exportado_em <= :reference::timestamptz
+        )`,
+        {
+          completed: ExportStatus.COMPLETED,
+          reference: reference.toISOString(),
+          days: job.excluir_dias,
+        },
+      )
+    const [sql, parameters] = builder
+      .orderBy('establishment.cnpj')
+      .getQueryAndParameters()
     const stream = client.query(
-      new QueryStream(`${selection.sql} ORDER BY s.cnpj`, selection.params, {
+      new QueryStream(sql, parameters, {
         batchSize: 1000,
       }),
     )
@@ -176,7 +211,7 @@ export class ExportProcessor {
           `SELECT cancelar,status FROM exportacoes WHERE id=$1 FOR UPDATE`,
           [job.id],
         )
-        if (state?.cancelar || state?.status !== 'PROCESSING')
+        if (state?.cancelar || state?.status !== ExportStatus.PROCESSING)
           throw new Error('Exportação cancelada')
         const [history] = await manager.query(
           `SELECT count(*)::bigint AS count FROM exportacao_itens WHERE exportacao_id=$1`,

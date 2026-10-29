@@ -1,12 +1,11 @@
 import { Export } from '@/1-domain/entities/export/export'
-import { ExportStatus } from '@/1-domain/models/export.model'
 import { ExportEntity } from '@/3-infra/database/typeorm/entities/export.entity'
 
 export class ExportMapper {
   toDomain(entity: ExportEntity): Export {
     return Export.restaurar({
       id: entity.id,
-      status: entity.status as ExportStatus,
+      status: entity.status,
       filtros: entity.filtros,
       formato: entity.formato as 'CSV',
       competencia: entity.competencia,

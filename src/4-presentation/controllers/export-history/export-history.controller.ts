@@ -11,10 +11,9 @@ import { GetCnpjExportHistoryQuery } from '@/2-application/export-history/querie
 @Controller('export-history')
 export class ExportHistoryController {
   constructor(private readonly queries: QueryBus) {}
-  @Get(':cnpj') get(
-    @Param('cnpj') cnpj: string,
-    @Query() query: PaginationQueryFilters,
-  ) {
+
+  @Get(':cnpj')
+  get(@Param('cnpj') cnpj: string, @Query() query: PaginationQueryFilters) {
     return this.queries.execute(
       new GetCnpjExportHistoryQuery(cnpj, query.pagina, query.tamanhoPagina),
     )

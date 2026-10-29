@@ -1,30 +1,41 @@
 import { Company } from '@/1-domain/entities/company/company'
 import { CompanyProps } from '@/1-domain/models/company.model'
-import { snake, toSnake, toCamel } from '@/3-infra/database/mapper/mapper-utils'
+
+type CompanyRow = {
+  cnpj_basico: string
+  razao_social: string
+  natureza_juridica?: string | null
+  qualificacao_responsavel?: string | null
+  capital_social?: number | null
+  porte?: string | null
+  ente_federativo_responsavel?: string | null
+}
 
 export class CompanyMapper {
   toDomain(data: Record<string, unknown>): Company {
-    return Company.restaurar(toCamel(data) as unknown as CompanyProps)
+    return Company.restaurar(this.toDto(data))
   }
   toPersistence(company: Company): Record<string, unknown> {
-    return toSnake({
-      cnpjBasico: company.id,
-      razaoSocial: company.razaoSocial,
-      naturezaJuridica: company.naturezaJuridica,
-      qualificacaoResponsavel: company.qualificacaoResponsavel,
-      capitalSocial: company.capitalSocial,
+    return {
+      cnpj_basico: company.id,
+      razao_social: company.razaoSocial,
+      natureza_juridica: company.naturezaJuridica,
+      qualificacao_responsavel: company.qualificacaoResponsavel,
+      capital_social: company.capitalSocial,
       porte: company.porte,
-      enteFederativoResponsavel: company.enteFederativoResponsavel,
-    })
+      ente_federativo_responsavel: company.enteFederativoResponsavel,
+    }
   }
-  toPersistencePatch(
-    company: Company,
-    keys: string[],
-  ): Record<string, unknown> {
-    const data = this.toPersistence(company)
-    return Object.fromEntries(keys.map((key) => [snake(key), data[snake(key)]]))
-  }
-  toDto(data: Record<string, unknown>): Record<string, unknown> {
-    return toCamel(data)
+  toDto(data: Record<string, unknown>): CompanyProps {
+    const row = data as CompanyRow
+    return {
+      cnpjBasico: row.cnpj_basico,
+      razaoSocial: row.razao_social,
+      naturezaJuridica: row.natureza_juridica,
+      qualificacaoResponsavel: row.qualificacao_responsavel,
+      capitalSocial: row.capital_social,
+      porte: row.porte,
+      enteFederativoResponsavel: row.ente_federativo_responsavel,
+    }
   }
 }

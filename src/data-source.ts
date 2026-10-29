@@ -9,8 +9,6 @@ import { CreateEstabelecimentoLocal1761700000006 } from '@/3-infra/migrations/17
 import { CreateImportacoes1761700000007 } from '@/3-infra/migrations/1761700000007-create-importacoes'
 import { CreateExportacoes1761700000008 } from '@/3-infra/migrations/1761700000008-create-exportacoes'
 import { CreateExportacaoItens1761700000009 } from '@/3-infra/migrations/1761700000009-create-exportacao-itens'
-import { CompanyLocalEntity } from '@/3-infra/database/typeorm/entities/company-local.entity'
-import { EstablishmentLocalEntity } from '@/3-infra/database/typeorm/entities/establishment-local.entity'
 import { ExportEntity } from '@/3-infra/database/typeorm/entities/export.entity'
 import { ExportItemEntity } from '@/3-infra/database/typeorm/entities/export-item.entity'
 import { ImportEntity } from '@/3-infra/database/typeorm/entities/import.entity'
@@ -28,8 +26,6 @@ export const dataSource = new DataSource({
   entities: [
     CompanyEntity,
     EstablishmentEntity,
-    CompanyLocalEntity,
-    EstablishmentLocalEntity,
     ExportEntity,
     ExportItemEntity,
     ImportEntity,

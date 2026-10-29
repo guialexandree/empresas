@@ -1,11 +1,8 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs'
-import { NotFoundException } from '@nestjs/common'
+import { NotFoundException, ServiceUnavailableException } from '@nestjs/common'
 import { IUnitOfWork } from '@/3-infra/database/unit-of-work'
-import {
-  companyCte,
-  getPublishedCompetence,
-} from '@/3-infra/database/queries/catalog.sql'
 import { CompanyMapper } from '@/3-infra/database/mapper/company.mapper'
+import { CompanyEntity } from '@/3-infra/database/typeorm/entities/company.entity'
 export class GetCompanyQuery {
   constructor(public readonly cnpjBasico: string) {}
 }
@@ -16,11 +13,22 @@ export class GetCompanyQueryHandler implements IQueryHandler<GetCompanyQuery> {
   async execute(query: GetCompanyQuery) {
     if (!/^\d{8}$/.test(query.cnpjBasico))
       throw new NotFoundException('Empresa não encontrada')
-    const competencia = await getPublishedCompetence(this.uow.manager)
-    const [row] = await this.uow.manager.query(
-      `WITH ${companyCte} SELECT data FROM companies WHERE cnpj_basico=$2`,
-      [competencia, query.cnpjBasico],
+    const [published] = await this.uow.manager.query(
+      'SELECT competencia FROM base_publicada WHERE id=1',
     )
+    if (!published?.competencia)
+      throw new ServiceUnavailableException('Nenhuma competência publicada')
+    const row = await this.uow.manager
+      .getRepository(CompanyEntity)
+      .createQueryBuilder('company')
+      .select("to_jsonb(company)-'competencia'", 'data')
+      .where('company.competencia = :competencia', {
+        competencia: published.competencia.trim(),
+      })
+      .andWhere('company.cnpj_basico = :cnpjBasico', {
+        cnpjBasico: query.cnpjBasico,
+      })
+      .getRawOne<{ data: Record<string, unknown> }>()
     if (!row) throw new NotFoundException('Empresa não encontrada')
     return this.mapper.toDto(row.data)
   }

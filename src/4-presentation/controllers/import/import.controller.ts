@@ -29,30 +29,38 @@ export class ImportController {
     private readonly commands: ValidatingCommandBus,
     private readonly queries: QueryBus,
   ) {}
-  @Post() @ApiBody({ type: CreateImportDto }) create(
-    @Body() body: CreateImportDto,
-  ) {
+
+  @Post()
+  @ApiBody({ type: CreateImportDto })
+  create(@Body() body: CreateImportDto) {
     return this.commands.execute(new CreateImportCommand(body))
   }
-  @Get() list() {
+
+  @Get()
+  list() {
     return this.queries.execute(new GetImportsQuery())
   }
-  @Get(':id') get(@Param('id', ParseUUIDPipe) id: string) {
+
+  @Get(':id')
+  get(@Param('id', ParseUUIDPipe) id: string) {
     return this.queries.execute(new GetImportQuery(id))
   }
-  @Post(':id/retry') @HttpCode(200) retry(
-    @Param('id', ParseUUIDPipe) id: string,
-  ) {
+
+  @Post(':id/retry')
+  @HttpCode(200)
+  retry(@Param('id', ParseUUIDPipe) id: string) {
     return this.commands.execute(new RetryImportCommand(id))
   }
-  @Post(':id/cancel') @HttpCode(200) cancel(
-    @Param('id', ParseUUIDPipe) id: string,
-  ) {
+
+  @Post(':id/cancel')
+  @HttpCode(200)
+  cancel(@Param('id', ParseUUIDPipe) id: string) {
     return this.commands.execute(new CancelImportCommand(id))
   }
-  @Post('rollback/:competencia') @HttpCode(200) rollback(
-    @Param('competencia') competencia: string,
-  ) {
+
+  @Post('rollback/:competencia')
+  @HttpCode(200)
+  rollback(@Param('competencia') competencia: string) {
     return this.commands.execute(new RollbackImportCommand(competencia))
   }
 }

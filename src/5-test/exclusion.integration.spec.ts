@@ -1,6 +1,26 @@
 import { randomUUID } from 'node:crypto'
 import { dataSource } from '@/data-source'
-import { buildSelection } from '@/3-infra/database/queries/build-selection'
+import { IUnitOfWork } from '@/3-infra/database/unit-of-work'
+import {
+  GetExportPreviewQuery,
+  GetExportPreviewQueryHandler,
+} from '@/2-application/export/queries/get-export-preview/get-export-preview.query'
+import {
+  GetEstablishmentsQuery,
+  GetEstablishmentsQueryHandler,
+} from '@/2-application/establishment/queries/get-establishments/get-establishments.query'
+import {
+  GetCompaniesQuery,
+  GetCompaniesQueryHandler,
+} from '@/2-application/company/queries/get-companies/get-companies.query'
+import {
+  GetCompanyQuery,
+  GetCompanyQueryHandler,
+} from '@/2-application/company/queries/get-company/get-company.query'
+import {
+  GetEstablishmentQuery,
+  GetEstablishmentQueryHandler,
+} from '@/2-application/establishment/queries/get-establishment/get-establishment.query'
 
 const describeDatabase =
   process.env.TEST_DATABASE === '1' ? describe : describe.skip
@@ -18,6 +38,9 @@ describeDatabase('exclusão por histórico no PostgreSQL', () => {
     await q.connect()
     await q.startTransaction()
     try {
+      await q.query(
+        `UPDATE base_publicada SET competencia='2099-12' WHERE id=1`,
+      )
       const company = '99999998'
       const cnpj = '99999998000101'
       const reference = new Date('2026-10-29T12:00:00.000Z')
@@ -40,30 +63,36 @@ describeDatabase('exclusão por histórico no PostgreSQL', () => {
         `INSERT INTO exportacao_itens(exportacao_id,cnpj,exportado_em) VALUES($1,$2,$3)`,
         [id, cnpj, new Date('2026-10-20T12:00:00.000Z')],
       )
-      const selection = buildSelection('2099-12', { uf: 'SP' }, 30, reference)
-      expect((await q.query(selection.sql, selection.params)).length).toBe(1)
+      const preview = new GetExportPreviewQueryHandler({
+        manager: q.manager,
+      } as IUnitOfWork)
+      const query = new GetExportPreviewQuery({ uf: 'SP' }, 30, reference)
+      expect((await preview.execute(query)).totalElegiveis).toBe(1)
 
       await q.query(`UPDATE exportacoes SET status='COMPLETED' WHERE id=$1`, [
         id,
       ])
-      expect((await q.query(selection.sql, selection.params)).length).toBe(0)
+      expect((await preview.execute(query)).totalElegiveis).toBe(0)
 
       await q.query(
         `UPDATE exportacao_itens SET exportado_em='2026-09-01T00:00:00Z' WHERE exportacao_id=$1`,
         [id],
       )
-      expect((await q.query(selection.sql, selection.params)).length).toBe(1)
+      expect((await preview.execute(query)).totalElegiveis).toBe(1)
     } finally {
       await q.rollbackTransaction()
       await q.release()
     }
   })
 
-  it('combina dados oficiais, alterações locais e novos estabelecimentos', async () => {
+  it('consulta apenas a competência oficial e ignora dados locais antigos', async () => {
     const q = dataSource.createQueryRunner()
     await q.connect()
     await q.startTransaction()
     try {
+      await q.query(
+        `UPDATE base_publicada SET competencia='2099-12' WHERE id=1`,
+      )
       await q.query(
         `INSERT INTO empresas(competencia,cnpj_basico,razao_social,porte)
          VALUES('2099-12','99999998','OFICIAL','01')`,
@@ -81,23 +110,44 @@ describeDatabase('exclusão por histórico no PostgreSQL', () => {
          VALUES('99999998000101','99999998','{"uf":"RJ","telefone1":"12345678"}'),
                ('99999998000282','99999998','{"uf":"SP","telefone1":"87654321"}')`,
       )
-      const rj = buildSelection('2099-12', {
-        uf: 'RJ',
-        porte: '03',
-        razaoSocial: 'LOCAL',
-        possuiTelefone: true,
-      })
-      const sp = buildSelection('2099-12', { uf: 'SP', porte: '03' })
+      const uow = { manager: q.manager } as IUnitOfWork
+      const establishments = new GetEstablishmentsQueryHandler(uow)
+      const companies = new GetCompaniesQueryHandler(uow)
       expect(
-        (await q.query(rj.sql, rj.params)).map(
-          (row: { cnpj: string }) => row.cnpj,
-        ),
+        (
+          await establishments.execute(
+            new GetEstablishmentsQuery(
+              { uf: 'SP', porte: '01', razaoSocial: 'OFICIAL' },
+              1,
+              20,
+            ),
+          )
+        ).lista.map((row) => row.cnpj),
       ).toEqual(['99999998000101'])
       expect(
-        (await q.query(sp.sql, sp.params)).map(
-          (row: { cnpj: string }) => row.cnpj,
+        (
+          await establishments.execute(
+            new GetEstablishmentsQuery({ uf: 'RJ', porte: '03' }, 1, 20),
+          )
+        ).lista,
+      ).toEqual([])
+      expect(
+        (
+          await companies.execute(
+            new GetCompaniesQuery({ uf: 'SP', porte: '01' }, 1, 20),
+          )
+        ).lista.map((row) => row.cnpjBasico),
+      ).toEqual(['99999998'])
+      expect(
+        await new GetCompanyQueryHandler(uow).execute(
+          new GetCompanyQuery('99999998'),
         ),
-      ).toEqual(['99999998000282'])
+      ).toMatchObject({ cnpjBasico: '99999998', razaoSocial: 'OFICIAL' })
+      expect(
+        await new GetEstablishmentQueryHandler(uow).execute(
+          new GetEstablishmentQuery('99999998000101'),
+        ),
+      ).toMatchObject({ cnpj: '99999998000101', uf: 'SP' })
     } finally {
       await q.rollbackTransaction()
       await q.release()

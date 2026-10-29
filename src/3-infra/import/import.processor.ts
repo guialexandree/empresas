@@ -10,6 +10,7 @@ import { createReadStream } from 'node:fs'
 import { join } from 'node:path'
 import { Readable, Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
+import { ImportStatus } from '@/1-domain/models/import-status.enum'
 
 type ImportFile = { type: 'companies' | 'establishments'; location: string }
 type ImportJob = {
@@ -112,7 +113,9 @@ export class ImportProcessor {
           `SELECT cancelar FROM importacoes WHERE id=$1`,
           [job.id],
         )
-        const status = row?.cancelar ? 'CANCELLED' : 'FAILED'
+        const status = row?.cancelar
+          ? ImportStatus.CANCELLED
+          : ImportStatus.FAILED
         await this.db.query(
           `UPDATE importacoes SET status=$2,erro=$3,progresso=total_empresas+total_estabelecimentos,
           atualizada_em=now(),finalizada_em=now() WHERE id=$1`,

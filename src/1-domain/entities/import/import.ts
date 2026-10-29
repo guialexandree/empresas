@@ -1,5 +1,6 @@
 import { BaseEntity } from '@/1-domain/interfaces/base-entity'
 import { ImportFile, ImportProps } from '@/1-domain/models/import.model'
+import { ImportStatus } from '@/1-domain/models/import-status.enum'
 import { Guard } from '@/1-domain/validators/guard'
 import { Validator } from '@/1-domain/validators/validator'
 
@@ -22,7 +23,7 @@ export class Import extends BaseEntity<string> {
       id,
       competencia,
       arquivos,
-      status: 'PENDING',
+      status: ImportStatus.PENDING,
       arquivosConcluidos: [],
       progresso: 0,
       totalEmpresas: 0,
@@ -42,7 +43,7 @@ export class Import extends BaseEntity<string> {
   get competencia(): string {
     return this.props.competencia
   }
-  get status(): ImportProps['status'] {
+  get status(): ImportStatus {
     return this.props.status
   }
   get arquivos(): readonly ImportFile[] {

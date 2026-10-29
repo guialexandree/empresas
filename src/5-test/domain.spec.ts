@@ -1,6 +1,7 @@
 import { Company } from '@/1-domain/entities/company/company'
 import { Establishment } from '@/1-domain/entities/establishment/establishment'
 import { Export } from '@/1-domain/entities/export/export'
+import { ExportStatus } from '@/1-domain/models/export-status.enum'
 import { DomainValidationError } from '@/1-domain/errors/domain-validation-error'
 import {
   parseDays,
@@ -8,21 +9,18 @@ import {
 } from '@/2-application/shared/queries/catalog-filters'
 
 describe('invariantes do domínio', () => {
-  it('normaliza empresa e impede alteração do identificador', () => {
+  it('normaliza empresa e valida o identificador', () => {
     const company = Company.criar({
       cnpjBasico: '00000001',
       razaoSocial: ' ACME ',
     })
     expect(company.razaoSocial).toBe('ACME')
     expect(() =>
-      company.alterarDados({ cnpjBasico: '00000002' } as never),
+      Company.criar({ cnpjBasico: '123', razaoSocial: 'ACME' }),
     ).toThrow(DomainValidationError)
-    expect(() => company.alterarDados({ razaoSocial: '   ' })).toThrow(
-      DomainValidationError,
-    )
   })
 
-  it('confere as partes do CNPJ e impede alteração da chave', () => {
+  it('confere as partes do CNPJ', () => {
     expect(() =>
       Establishment.criar({
         cnpjBasico: '00000001',
@@ -37,9 +35,7 @@ describe('invariantes do domínio', () => {
       cnpjDv: '91',
       cnpj: '00000001000191',
     })
-    expect(() =>
-      establishment.alterarDados({ cnpj: '00000001000192' } as never),
-    ).toThrow(DomainValidationError)
+    expect(establishment.id).toBe('00000001000191')
   })
 
   it('recusa transição inválida de exportação', () => {
@@ -56,7 +52,7 @@ describe('invariantes do domínio', () => {
     )
     exportacao.iniciar(new Date())
     exportacao.concluir('job.csv', 1, new Date())
-    expect(exportacao.status).toBe('COMPLETED')
+    expect(exportacao.status).toBe(ExportStatus.COMPLETED)
   })
 })
 

@@ -1,5 +1,6 @@
 import { BaseEntity } from '@/1-domain/interfaces/base-entity'
-import { ExportProps, ExportStatus } from '@/1-domain/models/export.model'
+import { ExportProps } from '@/1-domain/models/export.model'
+import { ExportStatus } from '@/1-domain/models/export-status.enum'
 import { Guard } from '@/1-domain/validators/guard'
 import { Validator } from '@/1-domain/validators/validator'
 
@@ -23,7 +24,7 @@ export class Export extends BaseEntity<string> {
     )
     return new Export({
       ...props,
-      status: 'PENDING',
+      status: ExportStatus.PENDING,
       arquivo: null,
       iniciadaEm: null,
       finalizadaEm: null,
@@ -60,27 +61,28 @@ export class Export extends BaseEntity<string> {
     return this.props.criadaEm
   }
   iniciar(now: Date): void {
-    this.transition('PENDING', 'PROCESSING')
+    this.transition(ExportStatus.PENDING, ExportStatus.PROCESSING)
     this.props.iniciadaEm = now
   }
   concluir(arquivo: string, total: number, now: Date): void {
-    this.transition('PROCESSING', 'COMPLETED')
+    this.transition(ExportStatus.PROCESSING, ExportStatus.COMPLETED)
     this.props.arquivo = arquivo
     this.props.totalRegistros = total
     this.props.finalizadaEm = now
   }
   falhar(now: Date): void {
-    this.transition('PROCESSING', 'FAILED')
+    this.transition(ExportStatus.PROCESSING, ExportStatus.FAILED)
     this.props.finalizadaEm = now
   }
   cancelar(now: Date): void {
     Guard.enforce(
       Validator.campo(
         'status',
-        this.props.status === 'PENDING' || this.props.status === 'PROCESSING',
+        this.props.status === ExportStatus.PENDING ||
+          this.props.status === ExportStatus.PROCESSING,
       ).true('Exportação não pode ser cancelada.'),
     )
-    this.props.status = 'CANCELLED'
+    this.props.status = ExportStatus.CANCELLED
     this.props.finalizadaEm = now
   }
   private transition(from: ExportStatus, to: ExportStatus): void {

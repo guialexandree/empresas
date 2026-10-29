@@ -1,8 +1,11 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs'
+import { ServiceUnavailableException } from '@nestjs/common'
 import { IUnitOfWork } from '@/3-infra/database/unit-of-work'
-import { buildSelection } from '@/3-infra/database/queries/build-selection'
-import { getPublishedCompetence } from '@/3-infra/database/queries/catalog.sql'
 import { Filters } from '@/2-application/shared/queries/catalog-filters'
+import { CompanyEntity } from '@/3-infra/database/typeorm/entities/company.entity'
+import { EstablishmentEntity } from '@/3-infra/database/typeorm/entities/establishment.entity'
+import { applyCatalogFilters } from '@/3-infra/database/typeorm/catalog-filters'
+import { ExportStatus } from '@/1-domain/models/export-status.enum'
 export class GetExportPreviewQuery {
   constructor(
     public readonly filters: Filters,
@@ -14,34 +17,53 @@ export class GetExportPreviewQuery {
 export class GetExportPreviewQueryHandler implements IQueryHandler<GetExportPreviewQuery> {
   constructor(private readonly uow: IUnitOfWork) {}
   async execute(query: GetExportPreviewQuery) {
-    const competencia = await getPublishedCompetence(this.uow.manager)
-    const all = buildSelection(competencia, query.filters)
-    const [found] = await this.uow.manager.query(
-      `SELECT count(*)::bigint AS total FROM (${all.sql}) x`,
-      all.params,
+    const [published] = await this.uow.manager.query(
+      'SELECT competencia FROM base_publicada WHERE id=1',
     )
-    const candidate =
-      query.days === null
-        ? null
-        : buildSelection(
-            competencia,
-            query.filters,
-            query.days,
-            query.reference,
-          )
+    if (!published?.competencia)
+      throw new ServiceUnavailableException('Nenhuma competência publicada')
+    const competencia = published.competencia.trim()
+    const builder = this.uow.manager
+      .getRepository(EstablishmentEntity)
+      .createQueryBuilder('establishment')
+      .innerJoin(
+        CompanyEntity,
+        'company',
+        'company.competencia = establishment.competencia AND company.cnpj_basico = establishment.cnpj_basico',
+      )
+      .where('establishment.competencia = :competencia', { competencia })
+    applyCatalogFilters(builder, query.filters)
+    const found = await builder
+      .clone()
+      .select('COUNT(*)', 'total')
+      .getRawOne<{ total: string }>()
+    if (query.days !== null)
+      builder.andWhere(
+        `NOT EXISTS (
+          SELECT 1 FROM exportacao_itens item
+          JOIN exportacoes job ON job.id = item.exportacao_id
+          WHERE item.cnpj = establishment.cnpj
+            AND job.status = :completed
+            AND item.exportado_em >= :reference::timestamptz - (:days::int * interval '1 day')
+            AND item.exportado_em <= :reference::timestamptz
+        )`,
+        {
+          completed: ExportStatus.COMPLETED,
+          reference: query.reference.toISOString(),
+          days: query.days,
+        },
+      )
     const eligible =
-      candidate === null
+      query.days === null
         ? found
-        : (
-            await this.uow.manager.query(
-              `SELECT count(*)::bigint AS total FROM (${candidate.sql}) x`,
-              candidate.params,
-            )
-          )[0]
+        : await builder
+            .select('COUNT(*)', 'total')
+            .getRawOne<{ total: string }>()
     return {
-      totalEncontrados: Number(found.total),
-      totalExportadosRecentemente: Number(found.total) - Number(eligible.total),
-      totalElegiveis: Number(eligible.total),
+      totalEncontrados: Number(found?.total ?? 0),
+      totalExportadosRecentemente:
+        Number(found?.total ?? 0) - Number(eligible?.total ?? 0),
+      totalElegiveis: Number(eligible?.total ?? 0),
       competencia,
       observacao:
         'Os totais podem mudar se outra exportação for concluída antes da execução.',
