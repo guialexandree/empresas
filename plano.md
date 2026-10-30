@@ -9,7 +9,7 @@ O sistema deverá suportar dezenas de milhões de registros, com importação em
 ## 1. Projetos
 
 Projeto de referência:
-`/home/gzn/Área de trabalho/projetos/zgerador/zgenerate-api`
+`/home/gzn/Área de trabalho/projetos/degas-app/degas-api`
 
 Novo projeto:
 `/home/gzn/Área de trabalho/projetos/empresas`
@@ -59,7 +59,6 @@ Company
 Establishment
 Import
 Export
-ExportHistory
 ```
 
 ### Empresa
@@ -347,7 +346,7 @@ Tratar corretamente caracteres especiais e valores que possam causar interpreta�
 
 ## 8. Histórico de exportações
 
-Esse módulo é fundamental.
+Esse registro é fundamental para a exclusão de CNPJs exportados recentemente.
 
 O sistema deverá registrar quais CNPJs foram efetivamente incluídos em cada exportação.
 
@@ -675,8 +674,7 @@ Entregar uma API NestJS funcional, preparada para:
 5. Consultar a quantidade total de resultados.
 6. Exportar todos os registros elegíveis.
 7. Evitar exportar CNPJs recentemente exportados.
-8. Consultar o histórico de exportações.
-9. Executar importações e exportações em workers Docker.
-10. Evoluir para uma plataforma comercial de dados empresariais.
+8. Executar importações e exportações em workers Docker.
+9. Evoluir para uma plataforma comercial de dados empresariais.
 
 Priorizar consistência dos dados, desempenho e clareza arquitetural.

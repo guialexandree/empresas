@@ -12,7 +12,7 @@ services:
       retries: 20
   migrate:
     build: .
-    command: ["node", "dist/migrate.js"]
+    command: ["node", "node_modules/typeorm/cli.js", "migration:run", "-d", "dist/3-infra/database/data-source.js"]
     env_file: .env
     depends_on: {postgres: {condition: service_healthy}}
   api:
@@ -20,19 +20,19 @@ services:
     command: ["node", "dist/main.js"]
     env_file: .env
     ports: ["${PORT:-3000}:3000"]
-    volumes: [exports:/data/exports]
+    volumes: [imports:/data/imports, exports:/data/exports]
     depends_on: {migrate: {condition: service_completed_successfully}}
-  import-worker:
+  importacao-worker:
     build: .
-    command: ["node", "dist/import-worker.js"]
+    command: ["node", "dist/importacao-worker.js"]
     env_file: .env
     volumes: [imports:/data/imports]
     depends_on: {migrate: {condition: service_completed_successfully}}
     mem_limit: 2g
     cpus: 2
-  export-worker:
+  exportacao-worker:
     build: .
-    command: ["node", "dist/export-worker.js"]
+    command: ["node", "dist/exportacao-worker.js"]
     env_file: .env
     volumes: [exports:/data/exports]
     depends_on: {migrate: {condition: service_completed_successfully}}

@@ -10,9 +10,9 @@
     "lint": "eslint src --ext .ts",
     "test": "jest --runInBand",
     "start": "node dist/main.js",
-    "start:import": "node dist/import-worker.js",
-    "start:export": "node dist/export-worker.js",
-    "migration:run": "node -r ts-node/register -r tsconfig-paths/register src/migrate.ts"
+    "start:importacao": "node dist/importacao-worker.js",
+    "start:exportacao": "node dist/exportacao-worker.js",
+    "migration:run": "node node_modules/typeorm/cli.js migration:run -d dist/3-infra/database/data-source.js"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

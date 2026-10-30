@@ -7,6 +7,7 @@ export class PaginationQueryFilters {
   @IsInt()
   @Min(1)
   pagina: number = 1
+
   @IsOptional()
   @Transform(({ value }) => Number(value))
   @IsInt()

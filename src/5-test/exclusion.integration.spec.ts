@@ -1,26 +1,28 @@
 import { randomUUID } from 'node:crypto'
-import { dataSource } from '@/data-source'
+import { dataSource } from '@/3-infra/database/data-source'
 import { IUnitOfWork } from '@/3-infra/database/unit-of-work'
+import { GetEmpresasFilters } from '@/2-application/empresa/queries/get-empresas/get-empresas.filters'
+import { GetEstabelecimentosFilters } from '@/2-application/estabelecimento/queries/get-estabelecimentos/get-estabelecimentos.filters'
 import {
-  GetExportPreviewQuery,
-  GetExportPreviewQueryHandler,
-} from '@/2-application/export/queries/get-export-preview/get-export-preview.query'
+  GetPreviaExportacaoQuery,
+  GetPreviaExportacaoQueryHandler,
+} from '@/2-application/exportacao/queries/get-previa-exportacao/get-previa-exportacao.query'
 import {
-  GetEstablishmentsQuery,
-  GetEstablishmentsQueryHandler,
-} from '@/2-application/establishment/queries/get-establishments/get-establishments.query'
+  GetEstabelecimentosQuery,
+  GetEstabelecimentosQueryHandler,
+} from '@/2-application/estabelecimento/queries/get-estabelecimentos/get-estabelecimentos.query'
 import {
-  GetCompaniesQuery,
-  GetCompaniesQueryHandler,
-} from '@/2-application/company/queries/get-companies/get-companies.query'
+  GetEmpresasQuery,
+  GetEmpresasQueryHandler,
+} from '@/2-application/empresa/queries/get-empresas/get-empresas.query'
 import {
-  GetCompanyQuery,
-  GetCompanyQueryHandler,
-} from '@/2-application/company/queries/get-company/get-company.query'
+  GetEmpresaQuery,
+  GetEmpresaQueryHandler,
+} from '@/2-application/empresa/queries/get-empresa/get-empresa.query'
 import {
-  GetEstablishmentQuery,
-  GetEstablishmentQueryHandler,
-} from '@/2-application/establishment/queries/get-establishment/get-establishment.query'
+  GetEstabelecimentoQuery,
+  GetEstabelecimentoQueryHandler,
+} from '@/2-application/estabelecimento/queries/get-estabelecimento/get-estabelecimento.query'
 
 const describeDatabase =
   process.env.TEST_DATABASE === '1' ? describe : describe.skip
@@ -63,10 +65,10 @@ describeDatabase('exclusão por histórico no PostgreSQL', () => {
         `INSERT INTO exportacao_itens(exportacao_id,cnpj,exportado_em) VALUES($1,$2,$3)`,
         [id, cnpj, new Date('2026-10-20T12:00:00.000Z')],
       )
-      const preview = new GetExportPreviewQueryHandler({
+      const preview = new GetPreviaExportacaoQueryHandler({
         manager: q.manager,
       } as IUnitOfWork)
-      const query = new GetExportPreviewQuery({ uf: 'SP' }, 30, reference)
+      const query = new GetPreviaExportacaoQuery({ uf: 'SP' }, 30, reference)
       expect((await preview.execute(query)).totalElegiveis).toBe(1)
 
       await q.query(`UPDATE exportacoes SET status='COMPLETED' WHERE id=$1`, [
@@ -111,15 +113,17 @@ describeDatabase('exclusão por histórico no PostgreSQL', () => {
                ('99999998000282','99999998','{"uf":"SP","telefone1":"87654321"}')`,
       )
       const uow = { manager: q.manager } as IUnitOfWork
-      const establishments = new GetEstablishmentsQueryHandler(uow)
-      const companies = new GetCompaniesQueryHandler(uow)
+      const establishments = new GetEstabelecimentosQueryHandler(uow)
+      const companies = new GetEmpresasQueryHandler(uow)
       expect(
         (
           await establishments.execute(
-            new GetEstablishmentsQuery(
-              { uf: 'SP', porte: '01', razaoSocial: 'OFICIAL' },
-              1,
-              20,
+            new GetEstabelecimentosQuery(
+              Object.assign(new GetEstabelecimentosFilters(), {
+                uf: 'SP',
+                porte: '01',
+                razaoSocial: 'OFICIAL',
+              }),
             ),
           )
         ).lista.map((row) => row.cnpj),
@@ -127,25 +131,35 @@ describeDatabase('exclusão por histórico no PostgreSQL', () => {
       expect(
         (
           await establishments.execute(
-            new GetEstablishmentsQuery({ uf: 'RJ', porte: '03' }, 1, 20),
+            new GetEstabelecimentosQuery(
+              Object.assign(new GetEstabelecimentosFilters(), {
+                uf: 'RJ',
+                porte: '03',
+              }),
+            ),
           )
         ).lista,
       ).toEqual([])
       expect(
         (
           await companies.execute(
-            new GetCompaniesQuery({ uf: 'SP', porte: '01' }, 1, 20),
+            new GetEmpresasQuery(
+              Object.assign(new GetEmpresasFilters(), {
+                uf: 'SP',
+                porte: '01',
+              }),
+            ),
           )
         ).lista.map((row) => row.cnpjBasico),
       ).toEqual(['99999998'])
       expect(
-        await new GetCompanyQueryHandler(uow).execute(
-          new GetCompanyQuery('99999998'),
+        await new GetEmpresaQueryHandler(uow).execute(
+          new GetEmpresaQuery('99999998'),
         ),
       ).toMatchObject({ cnpjBasico: '99999998', razaoSocial: 'OFICIAL' })
       expect(
-        await new GetEstablishmentQueryHandler(uow).execute(
-          new GetEstablishmentQuery('99999998000101'),
+        await new GetEstabelecimentoQueryHandler(uow).execute(
+          new GetEstabelecimentoQuery('99999998000101'),
         ),
       ).toMatchObject({ cnpj: '99999998000101', uf: 'SP' })
     } finally {

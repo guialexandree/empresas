@@ -1,0 +1,76 @@
+import { Estabelecimento } from '@/1-domain/entities/estabelecimento/estabelecimento'
+import { EstabelecimentoEntity } from '@/3-infra/database/typeorm/entities/estabelecimento.entity'
+
+export class EstabelecimentoMapper {
+  toDomain(entity: EstabelecimentoEntity): Estabelecimento {
+    return Estabelecimento.restaurar({
+      cnpjBasico: entity.cnpjBasico,
+      cnpjOrdem: entity.cnpjOrdem,
+      cnpjDv: entity.cnpjDv,
+      cnpj: entity.cnpj,
+      identificadorMatrizFilial: entity.identificadorMatrizFilial,
+      nomeFantasia: entity.nomeFantasia,
+      situacaoCadastral: entity.situacaoCadastral,
+      dataSituacaoCadastral: entity.dataSituacaoCadastral,
+      motivoSituacaoCadastral: entity.motivoSituacaoCadastral,
+      nomeCidadeExterior: entity.nomeCidadeExterior,
+      pais: entity.pais,
+      dataInicioAtividade: entity.dataInicioAtividade,
+      cnaeFiscalPrincipal: entity.cnaeFiscalPrincipal,
+      cnaeFiscalSecundaria: entity.cnaeFiscalSecundaria,
+      tipoLogradouro: entity.tipoLogradouro,
+      logradouro: entity.logradouro,
+      numero: entity.numero,
+      complemento: entity.complemento,
+      bairro: entity.bairro,
+      cep: entity.cep,
+      uf: entity.uf,
+      municipio: entity.municipio,
+      ddd1: entity.ddd1,
+      telefone1: entity.telefone1,
+      ddd2: entity.ddd2,
+      telefone2: entity.telefone2,
+      dddFax: entity.dddFax,
+      fax: entity.fax,
+      correioEletronico: entity.correioEletronico,
+      situacaoEspecial: entity.situacaoEspecial,
+      dataSituacaoEspecial: entity.dataSituacaoEspecial,
+    })
+  }
+
+  toPersistence(establishment: Estabelecimento): Record<string, unknown> {
+    return {
+      cnpj_basico: establishment.cnpjBasico,
+      cnpj_ordem: establishment.cnpjOrdem,
+      cnpj_dv: establishment.cnpjDv,
+      cnpj: establishment.id,
+      identificador_matriz_filial: establishment.identificadorMatrizFilial,
+      nome_fantasia: establishment.nomeFantasia,
+      situacao_cadastral: establishment.situacaoCadastral,
+      data_situacao_cadastral: establishment.dataSituacaoCadastral,
+      motivo_situacao_cadastral: establishment.motivoSituacaoCadastral,
+      nome_cidade_exterior: establishment.nomeCidadeExterior,
+      pais: establishment.pais,
+      data_inicio_atividade: establishment.dataInicioAtividade,
+      cnae_fiscal_principal: establishment.cnaeFiscalPrincipal,
+      cnae_fiscal_secundaria: establishment.cnaeFiscalSecundaria,
+      tipo_logradouro: establishment.tipoLogradouro,
+      logradouro: establishment.logradouro,
+      numero: establishment.numero,
+      complemento: establishment.complemento,
+      bairro: establishment.bairro,
+      cep: establishment.cep,
+      uf: establishment.uf,
+      municipio: establishment.municipio,
+      ddd1: establishment.ddd1,
+      telefone1: establishment.telefone1,
+      ddd2: establishment.ddd2,
+      telefone2: establishment.telefone2,
+      ddd_fax: establishment.dddFax,
+      fax: establishment.fax,
+      correio_eletronico: establishment.correioEletronico,
+      situacao_especial: establishment.situacaoEspecial,
+      data_situacao_especial: establishment.dataSituacaoEspecial,
+    }
+  }
+}
