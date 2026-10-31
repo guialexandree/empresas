@@ -52,18 +52,18 @@ export class EstabelecimentoCsvMapper extends ReceitaCsvMapperBase {
       raw[1],
       raw[2],
       `${raw[0]}${raw[1]}${raw[2]}`,
-      ...raw.slice(3, 6),
+      ...raw.slice(3, 6).map((value) => value || null),
       this.date(raw[6]),
-      ...raw.slice(7, 10),
+      ...raw.slice(7, 10).map((value) => value || null),
       this.date(raw[10]),
-      ...raw.slice(11, 29),
+      ...raw.slice(11, 29).map((value) => value || null),
       this.date(raw[29]),
     ])
   }
 
-  private date(value: string): string {
+  private date(value: string): string | null {
     return /^\d{8}$/.test(value) && value !== '00000000'
       ? `${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6)}`
-      : ''
+      : null
   }
 }

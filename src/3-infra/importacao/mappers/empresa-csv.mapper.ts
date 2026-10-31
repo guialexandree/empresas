@@ -24,9 +24,13 @@ export class EmpresaCsvMapper extends ReceitaCsvMapperBase {
 
     return this.csvRow([
       competencia,
-      ...raw.slice(0, 4),
-      raw[4].replace(',', '.'),
-      ...raw.slice(5),
+      raw[0],
+      raw[1],
+      raw[2] || null,
+      raw[3] || null,
+      raw[4] ? raw[4].replace(',', '.') : null,
+      raw[5] || null,
+      raw[6] || null,
     ])
   }
 }

@@ -22,22 +22,6 @@ services:
     ports: ["${PORT:-3000}:3000"]
     volumes: [imports:/data/imports, exports:/data/exports]
     depends_on: {migrate: {condition: service_completed_successfully}}
-  importacao-worker:
-    build: .
-    command: ["node", "dist/importacao-worker.js"]
-    env_file: .env
-    volumes: [imports:/data/imports]
-    depends_on: {migrate: {condition: service_completed_successfully}}
-    mem_limit: 2g
-    cpus: 2
-  exportacao-worker:
-    build: .
-    command: ["node", "dist/exportacao-worker.js"]
-    env_file: .env
-    volumes: [exports:/data/exports]
-    depends_on: {migrate: {condition: service_completed_successfully}}
-    mem_limit: 2g
-    cpus: 2
 volumes:
   postgres_data:
   imports:

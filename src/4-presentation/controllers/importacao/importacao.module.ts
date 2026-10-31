@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common'
-import { ConfigModule } from '@nestjs/config'
 import { ImportacaoController } from '@/4-presentation/controllers/importacao/importacao.controller'
 import { CriarImportacaoCommandHandler } from '@/2-application/importacao/commands/criar-importacao/criar-importacao.command'
 import { CriarImportacaoCommandValidator } from '@/2-application/importacao/commands/criar-importacao/criar-importacao.validator'
@@ -16,7 +15,6 @@ import { DescobertaArquivosImportacaoService } from '@/3-infra/importacao/descob
 import { LimparArquivoImportacaoInterceptor } from '@/4-presentation/controllers/importacao/limpar-arquivo-importacao.interceptor'
 
 @Module({
-  imports: [ConfigModule.forRoot()],
   controllers: [ImportacaoController],
   providers: [
     ArquivoImportacaoService,

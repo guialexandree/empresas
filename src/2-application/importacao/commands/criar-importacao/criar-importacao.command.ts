@@ -21,23 +21,29 @@ export class CriarImportacaoCommand extends Command<{ id: string }> {
     super()
   }
 }
+
 @CommandHandler(CriarImportacaoCommand)
 export class CriarImportacaoCommandHandler implements ICommandHandler<CriarImportacaoCommand> {
   private readonly mapper = new ImportacaoMapper()
+
   constructor(
     private readonly uow: IUnitOfWork,
     private readonly archives: ArquivoImportacaoService,
     private readonly descoberta: DescobertaArquivosImportacaoService,
   ) {}
+
   async execute(command: CriarImportacaoCommand) {
     const archive = await this.archives.salvar(command.arquivo)
+
     try {
       const arquivos = await this.descoberta.descobrir(archive)
       const id = randomUUID()
       const importacao = Importacao.criar(id, command.competencia, arquivos)
+
       await this.uow.manager
         .getRepository(ImportacaoEntity)
         .save(this.mapper.toPersistence(importacao))
+
       return { id }
     } catch (error) {
       await this.archives.remove(archive)

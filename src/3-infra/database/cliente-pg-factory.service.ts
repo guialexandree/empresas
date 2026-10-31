@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config'
 import { Client } from 'pg'
 
 @Injectable()
-export class ClienteImportacaoFactory {
+export class ClientePgFactory {
   constructor(private readonly config: ConfigService) {}
 
   create(): Client {

@@ -22,13 +22,16 @@ export class CriarExportacaoCommand extends Command<{ id: string }> {
     super()
   }
 }
+
 @CommandHandler(CriarExportacaoCommand)
 export class CriarExportacaoCommandHandler implements ICommandHandler<CriarExportacaoCommand> {
   private readonly mapper = new ExportacaoMapper()
+
   constructor(
     private readonly uow: IUnitOfWork,
     private readonly queries: QueryBus,
   ) {}
+
   async execute(command: CriarExportacaoCommand) {
     const reference = new Date()
     const filters = plainToInstance(FiltrosExportacaoDto, command.data.filters)
@@ -36,6 +39,7 @@ export class CriarExportacaoCommandHandler implements ICommandHandler<CriarExpor
     const preview = await this.queries.execute(
       new GetPreviaExportacaoQuery(filters, days, reference),
     )
+
     const id = randomUUID()
     const exportacao = Exportacao.criar({
       id,
@@ -45,6 +49,7 @@ export class CriarExportacaoCommandHandler implements ICommandHandler<CriarExpor
       totalRegistros: preview.totalElegiveis,
       criadaEm: reference,
     })
+
     await this.uow.manager.getRepository(ExportacaoEntity).save(
       this.mapper.toPersistence(exportacao, {
         colunas: command.data.columns,
@@ -52,6 +57,7 @@ export class CriarExportacaoCommandHandler implements ICommandHandler<CriarExpor
         referenciaEm: reference,
       }),
     )
+
     return { id }
   }
 }

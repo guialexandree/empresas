@@ -18,13 +18,16 @@ async function main() {
   app.useGlobalFilters(new HttpExceptionResponse())
   const config = new DocumentBuilder()
     .setTitle('CNPJ API')
+    .setDescription(
+      'Consulta de empresas e estabelecimentos, importações e exportações de dados do CNPJ',
+    )
     .setVersion('1.0')
     .addApiKey(
       { type: 'apiKey', in: 'header', name: 'x-admin-key' },
       'admin-key',
     )
     .build()
-  SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, config))
+  SwaggerModule.setup('/', app, SwaggerModule.createDocument(app, config))
   await app.listen(Number(process.env.PORT ?? 3000), '0.0.0.0')
 }
 void main()
