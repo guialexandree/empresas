@@ -30,9 +30,11 @@ export class GetEmpresasQueryHandler implements IQueryHandler<GetEmpresasQuery> 
       filters.cnpj ||
       filters.nomeFantasia ||
       filters.uf ||
+      filters.ufsExcluidas ||
       filters.municipio ||
       filters.situacaoCadastral ||
       filters.cnaeFiscalPrincipal ||
+      filters.cnaesExcluidos ||
       filters.identificadorMatrizFilial ||
       filters.dataAberturaInicial ||
       filters.dataAberturaFinal ||
@@ -50,6 +52,13 @@ export class GetEmpresasQueryHandler implements IQueryHandler<GetEmpresasQuery> 
       builder.andWhere('company.cnpj_basico = :cnpjBasico', {
         cnpjBasico: filters.cnpjBasico,
       })
+    if (filters.prefixoCnpjBasicoExcluido)
+      builder.andWhere(
+        'company.cnpj_basico NOT LIKE :prefixoCnpjBasicoExcluido',
+        {
+          prefixoCnpjBasicoExcluido: `${filters.prefixoCnpjBasicoExcluido}%`,
+        },
+      )
     if (filters.razaoSocial)
       builder.andWhere("company.razao_social ILIKE :razaoSocial ESCAPE '\\'", {
         razaoSocial: `%${String(filters.razaoSocial).replace(/[\\%_]/g, '\\$&')}%`,
@@ -69,6 +78,15 @@ export class GetEmpresasQueryHandler implements IQueryHandler<GetEmpresasQuery> 
       builder.andWhere('establishment.uf IN (:...uf)', {
         uf: Array.isArray(filters.uf) ? filters.uf : [filters.uf],
       })
+    if (filters.ufsExcluidas)
+      builder.andWhere(
+        '(establishment.uf IS NULL OR establishment.uf NOT IN (:...ufsExcluidas))',
+        {
+          ufsExcluidas: Array.isArray(filters.ufsExcluidas)
+            ? filters.ufsExcluidas
+            : [filters.ufsExcluidas],
+        },
+      )
     if (filters.municipio)
       builder.andWhere('establishment.municipio IN (:...municipio)', {
         municipio: Array.isArray(filters.municipio)
@@ -87,6 +105,15 @@ export class GetEmpresasQueryHandler implements IQueryHandler<GetEmpresasQuery> 
           ? filters.cnaeFiscalPrincipal
           : [filters.cnaeFiscalPrincipal],
       })
+    if (filters.cnaesExcluidos)
+      builder.andWhere(
+        '(establishment.cnae_fiscal_principal IS NULL OR establishment.cnae_fiscal_principal NOT IN (:...cnaesExcluidos))',
+        {
+          cnaesExcluidos: Array.isArray(filters.cnaesExcluidos)
+            ? filters.cnaesExcluidos
+            : [filters.cnaesExcluidos],
+        },
+      )
     if (filters.identificadorMatrizFilial)
       builder.andWhere(
         'establishment.identificador_matriz_filial IN (:...matrizFilial)',

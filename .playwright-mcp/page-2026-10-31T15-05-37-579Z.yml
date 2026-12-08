@@ -1,0 +1,103 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - link "Ir para empresas" [ref=e5] [cursor=pointer]:
+      - /url: /companies
+      - generic [ref=e6]:
+        - text: c
+        - generic [ref=e7]: "n"
+      - generic [ref=e8]:
+        - text: cadastro
+        - generic [ref=e9]: nacional
+    - generic [ref=e10]: EXPLORAR DADOS
+    - navigation "Navegação principal" [ref=e11]:
+      - link "01 Empresas ↗" [ref=e12] [cursor=pointer]:
+        - /url: /companies
+        - generic [ref=e13]: "01"
+        - text: Empresas
+        - generic [ref=e14]: ↗
+      - link "02 Estabelecimentos ↗" [ref=e15] [cursor=pointer]:
+        - /url: /establishments
+        - generic [ref=e16]: "02"
+        - text: Estabelecimentos
+        - generic [ref=e17]: ↗
+      - link "03 Importações ↗" [ref=e18] [cursor=pointer]:
+        - /url: /imports
+        - generic [ref=e19]: "03"
+        - text: Importações
+        - generic [ref=e20]: ↗
+      - link "04 Exportações ↗" [ref=e21] [cursor=pointer]:
+        - /url: /exports
+        - generic [ref=e22]: "04"
+        - text: Exportações
+        - generic [ref=e23]: ↗
+    - generic [ref=e24]:
+      - generic [ref=e25]: AMBIENTE LOCAL
+      - paragraph [ref=e27]: Dados Abertos do CNPJConsulta e operação em um só lugar.
+      - text: © 2026 · cadastro nacional
+  - generic [ref=e28]:
+    - banner [ref=e29]:
+      - generic [ref=e30]:
+        - generic [ref=e31]: BASE DE DADOS
+        - generic [ref=e32]: /
+        - generic [ref=e33]: PAINEL LOCAL
+      - generic [ref=e34]: Receita Federal · Dados Abertos
+    - main [ref=e38]:
+      - generic [ref=e39]:
+        - generic [ref=e40]:
+          - generic [ref=e41]:
+            - paragraph [ref=e42]: CATÁLOGO OFICIAL — 01 / 04
+            - heading "Empresas." [level=1] [ref=e43]
+            - paragraph [ref=e44]: Explore os dados das pessoas jurídicas da competência publicada.
+          - generic [ref=e46]: "01"
+        - region [ref=e48]:
+          - generic [ref=e49]:
+            - generic [ref=e50]:
+              - text: PESQUISA AVANÇADA
+              - heading "Encontre o registro certo" [level=2] [ref=e51]
+            - generic [ref=e52]: EMP / 2026
+          - generic [ref=e53]:
+            - generic [ref=e54]:
+              - generic [ref=e55]:
+                - generic [ref=e56]:
+                  - generic [ref=e57]: Razão social
+                  - textbox "Razão social" [ref=e58]:
+                    - /placeholder: "Ex.: comércio nacional"
+                - generic [ref=e59]:
+                  - generic [ref=e60]: CNPJ
+                  - textbox "CNPJ" [ref=e61]:
+                    - /placeholder: 14 dígitos
+                - generic [ref=e62]:
+                  - generic [ref=e63]: UF
+                  - textbox "UF" [ref=e64]:
+                    - /placeholder: SP, RJ
+                - generic [ref=e65]:
+                  - generic [ref=e66]: Nome fantasia
+                  - textbox "Nome fantasia" [ref=e67]:
+                    - /placeholder: Nome do estabelecimento
+              - group [ref=e68]:
+                - generic "Mais filtros +" [ref=e69] [cursor=pointer]:
+                  - text: Mais filtros
+                  - generic [ref=e70]: +
+                - option "Qualquer" [selected]
+                - option "Matriz"
+                - option "Filial"
+                - option "Qualquer" [selected]
+                - option "Sim"
+                - option "Não"
+                - option "Qualquer" [selected]
+                - option "Sim"
+                - option "Não"
+            - generic [ref=e71]:
+              - button "Limpar filtros" [ref=e72] [cursor=pointer]
+              - button "↗ Buscar empresas" [disabled] [ref=e73]:
+                - generic [ref=e74]: ↗
+                - text: Buscar empresas
+        - region [ref=e75]:
+          - generic [ref=e76]:
+            - generic [ref=e77]:
+              - text: RESULTADOS DA CONSULTA
+              - heading "Registros encontrados —" [level=2] [ref=e78]:
+                - text: Registros encontrados
+                - generic [ref=e79]: —
+            - button "↻ Atualizar" [disabled] [ref=e80]
+          - generic [ref=e81]: Consultando a base publicada…

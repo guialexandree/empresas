@@ -3,7 +3,7 @@ export interface ExportacaoProps {
   id: string
   status: StatusExportacao
   filtros: Record<string, unknown>
-  formato: 'CSV'
+  formato: 'CSV' | 'TXT'
   competencia: string
   totalRegistros: number
   arquivo: string | null

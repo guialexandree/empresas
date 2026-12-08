@@ -7,7 +7,7 @@ export class ExportacaoMapper {
       id: entity.id,
       status: entity.status,
       filtros: entity.filtros,
-      formato: entity.formato as 'CSV',
+      formato: entity.formato as 'CSV' | 'TXT',
       competencia: entity.competencia,
       totalRegistros: Number(entity.totalRegistros),
       arquivo: entity.arquivo,
@@ -21,6 +21,7 @@ export class ExportacaoMapper {
     extras: {
       colunas: string[]
       excluirDias: number | null
+      limiteRegistros: number | null
       referenciaEm: Date
     },
   ): Partial<ExportacaoEntity> {
@@ -37,6 +38,7 @@ export class ExportacaoMapper {
       criadaEm: exportacao.criadaEm,
       colunas: extras.colunas,
       excluirDias: extras.excluirDias,
+      limiteRegistros: extras.limiteRegistros,
       referenciaEm: extras.referenciaEm,
       progresso: '0',
       erro: null,

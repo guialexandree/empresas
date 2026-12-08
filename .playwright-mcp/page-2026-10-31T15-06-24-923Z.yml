@@ -1,0 +1,147 @@
+- generic [ref=f4e3]:
+  - complementary [ref=f4e4]:
+    - link "Ir para empresas" [ref=f4e5] [cursor=pointer]:
+      - /url: /companies
+      - generic [ref=f4e6]:
+        - text: c
+        - generic [ref=f4e7]: "n"
+      - generic [ref=f4e8]:
+        - text: cadastro
+        - generic [ref=f4e9]: nacional
+    - navigation "Navegação principal" [ref=f4e10]:
+      - link "01 Empresas" [ref=f4e11] [cursor=pointer]:
+        - /url: /companies
+        - generic [ref=f4e12]: "01"
+        - text: Empresas
+      - link "02 Estabelecimentos" [ref=f4e13] [cursor=pointer]:
+        - /url: /establishments
+        - generic [ref=f4e14]: "02"
+        - text: Estabelecimentos
+      - link "03 Importações" [ref=f4e15] [cursor=pointer]:
+        - /url: /imports
+        - generic [ref=f4e16]: "03"
+        - text: Importações
+      - link "04 Exportações" [ref=f4e17] [cursor=pointer]:
+        - /url: /exports
+        - generic [ref=f4e18]: "04"
+        - text: Exportações
+  - generic [ref=f4e19]:
+    - banner [ref=f4e20]:
+      - generic [ref=f4e21]:
+        - generic [ref=f4e22]: BASE DE DADOS
+        - generic [ref=f4e23]: /
+        - generic [ref=f4e24]: PAINEL LOCAL
+    - main [ref=f4e25]:
+      - generic [ref=f4e26]:
+        - generic [ref=f4e28]:
+          - paragraph [ref=f4e29]: OPERAÇÕES — 04 / 04
+          - heading "Exportações." [level=1] [ref=f4e30]
+          - paragraph [ref=f4e31]: Prepare recortes da base, confira o alcance e gere arquivos CSV.
+        - generic [ref=f4e32]:
+          - generic [ref=f4e34]:
+            - text: NOVA EXTRAÇÃO
+            - heading "Configure o seu CSV" [level=2] [ref=f4e35]
+          - paragraph [ref=f4e36]: Os filtros são aplicados aos estabelecimentos da competência publicada. A prévia mostra os totais antes de registrar o job.
+          - generic [ref=f4e37]:
+            - generic [ref=f4e38]:
+              - generic [ref=f4e39]:
+                - generic [ref=f4e40]:
+                  - generic [ref=f4e41]: Razão social
+                  - textbox "Razão social" [ref=f4e42]:
+                    - /placeholder: "Ex.: comércio nacional"
+                - generic [ref=f4e43]:
+                  - generic [ref=f4e44]: CNPJ
+                  - textbox "CNPJ" [ref=f4e45]:
+                    - /placeholder: 14 dígitos
+                - generic [ref=f4e46]:
+                  - generic [ref=f4e47]: UF
+                  - textbox "UF" [ref=f4e48]:
+                    - /placeholder: SP, RJ
+                - generic [ref=f4e49]:
+                  - generic [ref=f4e50]: Nome fantasia
+                  - textbox "Nome fantasia" [ref=f4e51]:
+                    - /placeholder: Nome do estabelecimento
+              - group [ref=f4e52]:
+                - generic "Mais filtros +" [ref=f4e53] [cursor=pointer]:
+                  - text: Mais filtros
+                  - generic [ref=f4e54]: +
+                - option "Qualquer" [selected]
+                - option "Matriz"
+                - option "Filial"
+                - option "Qualquer" [selected]
+                - option "Sim"
+                - option "Não"
+                - option "Qualquer" [selected]
+                - option "Sim"
+                - option "Não"
+            - generic [ref=f4e55]:
+              - generic [ref=f4e56]:
+                - generic [ref=f4e57]: Excluir CNPJs exportados nos últimos
+                - generic [ref=f4e58]:
+                  - spinbutton "Excluir CNPJs exportados nos últimos dias" [ref=f4e59]
+                  - generic [ref=f4e60]: dias
+              - generic [ref=f4e61]:
+                - generic [ref=f4e62]: COLUNAS DO ARQUIVO na ordem selecionada
+                - generic [ref=f4e63]:
+                  - generic [ref=f4e64] [cursor=pointer]:
+                    - checkbox "CNPJ" [checked] [ref=f4e65]
+                    - generic [ref=f4e66]: CNPJ
+                  - generic [ref=f4e67] [cursor=pointer]:
+                    - checkbox "Razão social" [checked] [ref=f4e68]
+                    - generic [ref=f4e69]: Razão social
+                  - generic [ref=f4e70] [cursor=pointer]:
+                    - checkbox "Nome fantasia" [checked] [ref=f4e71]
+                    - generic [ref=f4e72]: Nome fantasia
+                  - generic [ref=f4e73] [cursor=pointer]:
+                    - checkbox "Porte" [ref=f4e74]
+                    - generic [ref=f4e75]: Porte
+                  - generic [ref=f4e76] [cursor=pointer]:
+                    - checkbox "Situação cadastral" [ref=f4e77]
+                    - generic [ref=f4e78]: Situação cadastral
+                  - generic [ref=f4e79] [cursor=pointer]:
+                    - checkbox "Início da atividade" [ref=f4e80]
+                    - generic [ref=f4e81]: Início da atividade
+                  - generic [ref=f4e82] [cursor=pointer]:
+                    - checkbox "CNAE principal" [ref=f4e83]
+                    - generic [ref=f4e84]: CNAE principal
+                  - generic [ref=f4e85] [cursor=pointer]:
+                    - checkbox "UF" [checked] [ref=f4e86]
+                    - generic [ref=f4e87]: UF
+                  - generic [ref=f4e88] [cursor=pointer]:
+                    - checkbox "Município" [ref=f4e89]
+                    - generic [ref=f4e90]: Município
+                  - generic [ref=f4e91] [cursor=pointer]:
+                    - checkbox "Telefone" [checked] [ref=f4e92]
+                    - generic [ref=f4e93]: Telefone
+                  - generic [ref=f4e94] [cursor=pointer]:
+                    - checkbox "E-mail" [ref=f4e95]
+                    - generic [ref=f4e96]: E-mail
+            - generic [ref=f4e97]:
+              - button "Ver prévia ↗" [ref=f4e98] [cursor=pointer]
+              - button "Criar exportação ↗" [ref=f4e99] [cursor=pointer]
+        - generic [ref=f4e100]:
+          - generic [ref=f4e101]:
+            - generic [ref=f4e102]:
+              - text: ARQUIVOS GERADOS
+              - heading "Histórico de exportações 1" [level=2] [ref=f4e103]:
+                - text: Histórico de exportações
+                - generic [ref=f4e104]: "1"
+            - button "↻ Atualizar" [ref=f4e105] [cursor=pointer]
+          - table [ref=f4e107]:
+            - rowgroup [ref=f4e108]:
+              - row [ref=f4e109]:
+                - columnheader "IDENTIFICADOR" [ref=f4e110]
+                - columnheader "STATUS" [ref=f4e111]
+                - columnheader "COMPETÊNCIA" [ref=f4e112]
+                - columnheader "REGISTROS" [ref=f4e113]
+                - columnheader "CRIADA EM" [ref=f4e114]
+                - columnheader [ref=f4e115]
+            - rowgroup [ref=f4e116]:
+              - row [ref=f4e117]:
+                - cell "c9e4f282…" [ref=f4e118]
+                - cell "Concluída" [ref=f4e119]
+                - cell "2026-10" [ref=f4e121]
+                - cell "3" [ref=f4e122]
+                - cell "31/10/2026, 11:40" [ref=f4e123]
+                - cell [ref=f4e124]:
+                  - button "Detalhes da exportação c9e4f282-9b43-4dc7-a66e-01ad0e93ef2b" [ref=f4e125] [cursor=pointer]: ↗

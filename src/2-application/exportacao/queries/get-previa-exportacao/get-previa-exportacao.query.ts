@@ -50,6 +50,15 @@ export class GetPreviaExportacaoQueryHandler implements IQueryHandler<GetPreviaE
       })
     }
 
+    if (filters.prefixoCnpjBasicoExcluido) {
+      builder.andWhere(
+        'company.cnpj_basico NOT LIKE :prefixoCnpjBasicoExcluido',
+        {
+          prefixoCnpjBasicoExcluido: `${filters.prefixoCnpjBasicoExcluido}%`,
+        },
+      )
+    }
+
     if (filters.razaoSocial) {
       builder.andWhere("company.razao_social ILIKE :razaoSocial ESCAPE '\\'", {
         razaoSocial: `%${String(filters.razaoSocial).replace(/[\\%_]/g, '\\$&')}%`,
@@ -77,6 +86,17 @@ export class GetPreviaExportacaoQueryHandler implements IQueryHandler<GetPreviaE
       })
     }
 
+    if (filters.ufsExcluidas) {
+      builder.andWhere(
+        '(establishment.uf IS NULL OR establishment.uf NOT IN (:...ufsExcluidas))',
+        {
+          ufsExcluidas: Array.isArray(filters.ufsExcluidas)
+            ? filters.ufsExcluidas
+            : [filters.ufsExcluidas],
+        },
+      )
+    }
+
     if (filters.municipio) {
       builder.andWhere('establishment.municipio IN (:...municipio)', {
         municipio: Array.isArray(filters.municipio)
@@ -99,6 +119,17 @@ export class GetPreviaExportacaoQueryHandler implements IQueryHandler<GetPreviaE
           ? filters.cnaeFiscalPrincipal
           : [filters.cnaeFiscalPrincipal],
       })
+    }
+
+    if (filters.cnaesExcluidos) {
+      builder.andWhere(
+        '(establishment.cnae_fiscal_principal IS NULL OR establishment.cnae_fiscal_principal NOT IN (:...cnaesExcluidos))',
+        {
+          cnaesExcluidos: Array.isArray(filters.cnaesExcluidos)
+            ? filters.cnaesExcluidos
+            : [filters.cnaesExcluidos],
+        },
+      )
     }
 
     if (filters.identificadorMatrizFilial) {

@@ -1,12 +1,12 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Post,
   Query,
   Res,
-  UseGuards,
   ConflictException,
   NotFoundException,
   ParseUUIDPipe,
@@ -20,7 +20,6 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiProduces,
-  ApiSecurity,
   ApiTags,
   getSchemaPath,
 } from '@nestjs/swagger'
@@ -29,7 +28,6 @@ import { createReadStream } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ValidatingCommandBus } from '@/3-infra/crqs/command-validator'
-import { AdminGuard } from '@/4-presentation/controllers/admin.guard'
 import { CriarExportacaoDto } from '@/2-application/exportacao/commands/criar-exportacao/criar-exportacao.dto'
 import {
   FiltrosExportacaoDto,
@@ -38,6 +36,7 @@ import {
 import { CriarExportacaoCommand } from '@/2-application/exportacao/commands/criar-exportacao/criar-exportacao.command'
 import { CancelarExportacaoCommand } from '@/2-application/exportacao/commands/cancelar-exportacao/cancelar-exportacao.command'
 import { ReprocessarExportacaoCommand } from '@/2-application/exportacao/commands/reprocessar-exportacao/reprocessar-exportacao.command'
+import { ExcluirExportacaoCommand } from '@/2-application/exportacao/commands/excluir-exportacao/excluir-exportacao.command'
 import { GetPreviaExportacaoQuery } from '@/2-application/exportacao/queries/get-previa-exportacao/get-previa-exportacao.query'
 import { GetExportacoesQuery } from '@/2-application/exportacao/queries/get-exportacoes/get-exportacoes.query'
 import { GetExportacaoQuery } from '@/2-application/exportacao/queries/get-exportacao/get-exportacao.query'
@@ -56,7 +55,7 @@ export class ExportacaoController {
   ) {}
 
   @Post()
-  @ApiOperation({ summary: 'Criar exportação CSV' })
+  @ApiOperation({ summary: 'Criar exportação CSV ou TXT' })
   @ApiCreatedResponse({
     description: 'Exportação registrada',
     schema: {
@@ -77,7 +76,14 @@ export class ExportacaoController {
           minimum: 1,
           maximum: 36500,
         },
-        format: { type: 'string', enum: ['CSV'] },
+        maxRecords: {
+          type: 'integer',
+          minimum: 1,
+          maximum: 2147483647,
+          description:
+            'Máximo de CNPJs no arquivo e no histórico desta exportação',
+        },
+        format: { type: 'string', enum: ['CSV', 'TXT'] },
         columns: {
           type: 'array',
           minItems: 1,
@@ -87,6 +93,7 @@ export class ExportacaoController {
             enum: EstabelecimentoExportacaoCsvMapper.colunasDisponiveis(),
           },
           example: ['cnpj', 'razaoSocial', 'uf'],
+          description: 'Para TXT, informe somente ["cnpj"]',
         },
       },
     },
@@ -153,11 +160,19 @@ export class ExportacaoController {
     return this.commands.execute(new ReprocessarExportacaoCommand(id))
   }
 
+  @Delete(':id')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Excluir exportação finalizada, seus itens e arquivo' })
+  @ApiOkResponse({ description: 'Exportação excluída' })
+  delete(@Param('id', ParseUUIDPipe) id: string) {
+    return this.commands.execute(new ExcluirExportacaoCommand(id))
+  }
+
   @Get(':id/download')
-  @ApiOperation({ summary: 'Baixar CSV concluído' })
-  @ApiProduces('text/csv')
+  @ApiOperation({ summary: 'Baixar exportação concluída' })
+  @ApiProduces('text/csv', 'text/plain')
   @ApiOkResponse({
-    description: 'Arquivo CSV da exportação',
+    description: 'Arquivo CSV ou TXT da exportação',
     schema: { type: 'string', format: 'binary' },
   })
   async download(
@@ -169,15 +184,24 @@ export class ExportacaoController {
       throw new ConflictException('Arquivo indisponível')
     }
 
-    const path = join(process.env.EXPORT_DIR ?? '/data/exports', `${id}.csv`)
+    const extension = row.formato === 'TXT' ? 'txt' : 'csv'
+    const path = join(
+      process.env.EXPORT_DIR ?? '/data/exports',
+      `${id}.${extension}`,
+    )
     await stat(path).catch(() => {
       throw new NotFoundException('Arquivo não encontrado')
     })
 
-    response.setHeader('Content-Type', 'text/csv; charset=utf-8')
+    response.setHeader(
+      'Content-Type',
+      extension === 'txt'
+        ? 'text/plain; charset=utf-8'
+        : 'text/csv; charset=utf-8',
+    )
     response.setHeader(
       'Content-Disposition',
-      `attachment; filename="${id}.csv"`,
+      `attachment; filename="${id}.${extension}"`,
     )
 
     createReadStream(path).pipe(response)

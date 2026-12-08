@@ -49,4 +49,27 @@ describe('validação dos corpos de criação de jobs', () => {
       falhas: [{ propertyName: 'format' }, { propertyName: 'columns' }],
     })
   })
+
+  it('aceita TXT somente com CNPJ e valida a quantidade máxima', async () => {
+    const validator = new CriarExportacaoCommandValidator()
+    const valid = new CriarExportacaoCommand({
+      filters: {},
+      format: 'TXT',
+      columns: ['cnpj'],
+      maxRecords: 1000,
+    })
+
+    await expect(validator.validate(valid)).resolves.toBeUndefined()
+
+    const invalid = new CriarExportacaoCommand({
+      filters: {},
+      format: 'TXT',
+      columns: ['cnpj', 'uf'],
+      maxRecords: 0,
+    })
+
+    await expect(validator.validate(invalid)).rejects.toMatchObject({
+      falhas: [{ propertyName: 'maxRecords' }, { propertyName: 'columns' }],
+    })
+  })
 })

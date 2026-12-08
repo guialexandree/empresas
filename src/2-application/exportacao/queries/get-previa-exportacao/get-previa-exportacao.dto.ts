@@ -32,6 +32,12 @@ export class FiltrosExportacaoDto {
   @Matches(/^\d{8}$/)
   cnpjBasico?: string
 
+  @ApiPropertyOptional({ example: '00000' })
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{1,8}$/)
+  prefixoCnpjBasicoExcluido?: string
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
@@ -68,6 +74,16 @@ export class FiltrosExportacaoDto {
   @Matches(/^.{2}$/, { each: true })
   uf?: string | string[]
 
+  @ApiPropertyOptional({ example: ['SP', 'PR'] })
+  @IsOptional()
+  @Transform(({ value }) => (Array.isArray(value) ? value : [value]))
+  @IsArray()
+  @ArrayNotEmpty()
+  @ArrayMaxSize(100)
+  @IsString({ each: true })
+  @Matches(/^[A-Z]{2}$/, { each: true })
+  ufsExcluidas?: string | string[]
+
   @ApiPropertyOptional()
   @IsOptional()
   @Transform(({ value }) => (Array.isArray(value) ? value : [value]))
@@ -97,6 +113,16 @@ export class FiltrosExportacaoDto {
   @IsString({ each: true })
   @Matches(/^\d{7}$/, { each: true })
   cnaeFiscalPrincipal?: string | string[]
+
+  @ApiPropertyOptional({ example: ['4711301', '6201501'] })
+  @IsOptional()
+  @Transform(({ value }) => (Array.isArray(value) ? value : [value]))
+  @IsArray()
+  @ArrayNotEmpty()
+  @ArrayMaxSize(100)
+  @IsString({ each: true })
+  @Matches(/^\d{7}$/, { each: true })
+  cnaesExcluidos?: string | string[]
 
   @ApiPropertyOptional()
   @IsOptional()

@@ -25,6 +25,9 @@ export class ExportacaoEntity {
   @Column({ type: 'int', name: 'excluir_dias', nullable: true })
   excluirDias!: number | null
 
+  @Column({ type: 'int', name: 'limite_registros', nullable: true })
+  limiteRegistros!: number | null
+
   @Column({ type: 'timestamptz', name: 'referencia_em' })
   referenciaEm!: Date
 

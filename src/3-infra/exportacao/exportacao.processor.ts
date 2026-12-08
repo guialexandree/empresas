@@ -12,6 +12,7 @@ import { FiltrosExportacaoDto } from '@/2-application/exportacao/queries/get-pre
 import { EmpresaEntity } from '@/3-infra/database/typeorm/entities/empresa.entity'
 import { EstabelecimentoEntity } from '@/3-infra/database/typeorm/entities/estabelecimento.entity'
 import { EstabelecimentoExportacaoCsvMapper } from '@/3-infra/exportacao/mappers/estabelecimento-exportacao-csv.mapper'
+import { EstabelecimentoExportacaoTxtMapper } from '@/3-infra/exportacao/mappers/estabelecimento-exportacao-txt.mapper'
 import { ClientePgFactory } from '@/3-infra/database/cliente-pg-factory.service'
 import { IUnitOfWork } from '@/3-infra/database/unit-of-work'
 
@@ -20,6 +21,8 @@ type JobExportacao = {
   filtros: FiltrosExportacaoDto
   competencia: string
   excluir_dias: number | null
+  limite_registros: number | null
+  formato: 'CSV' | 'TXT'
   colunas: string[]
 }
 
@@ -30,6 +33,8 @@ export class ExportacaoProcessor {
   private readonly logger = new Logger(ExportacaoProcessor.name)
 
   private readonly csv = new EstabelecimentoExportacaoCsvMapper()
+
+  private readonly txt = new EstabelecimentoExportacaoTxtMapper()
 
   private lastRetentionSweep = 0
 
@@ -127,11 +132,30 @@ export class ExportacaoProcessor {
     await this.cleanup(job.id)
     await mkdir(root(), { recursive: true })
 
-    const tmp = join(root(), `${job.id}.csv.part`)
-    const final = join(root(), `${job.id}.csv`)
+    if (job.formato !== 'CSV' && job.formato !== 'TXT') {
+      throw new Error('Formato de exportação inválido')
+    }
+
+    if (
+      job.limite_registros !== null &&
+      (!Number.isSafeInteger(job.limite_registros) ||
+        job.limite_registros < 1 ||
+        job.limite_registros > 2147483647)
+    ) {
+      throw new Error('Limite de registros inválido')
+    }
+
+    const extension = job.formato.toLowerCase()
+    const tmp = join(root(), `${job.id}.${extension}.part`)
+    const final = join(root(), `${job.id}.${extension}`)
     const columns = job.colunas
 
-    if (!this.csv.colunasValidas(columns)) throw new Error('Colunas inválidas')
+    if (
+      !this.csv.colunasValidas(columns) ||
+      (job.formato === 'TXT' && (columns.length !== 1 || columns[0] !== 'cnpj'))
+    ) {
+      throw new Error('Colunas inválidas')
+    }
 
     const reference = new Date(
       (
@@ -185,6 +209,15 @@ export class ExportacaoProcessor {
       })
     }
 
+    if (filters.prefixoCnpjBasicoExcluido) {
+      builder.andWhere(
+        'company.cnpj_basico NOT LIKE :prefixoCnpjBasicoExcluido',
+        {
+          prefixoCnpjBasicoExcluido: `${filters.prefixoCnpjBasicoExcluido}%`,
+        },
+      )
+    }
+
     if (filters.razaoSocial) {
       builder.andWhere("company.razao_social ILIKE :razaoSocial ESCAPE '\\'", {
         razaoSocial: `%${String(filters.razaoSocial).replace(/[\\%_]/g, '\\$&')}%`,
@@ -212,6 +245,17 @@ export class ExportacaoProcessor {
       })
     }
 
+    if (filters.ufsExcluidas) {
+      builder.andWhere(
+        '(establishment.uf IS NULL OR establishment.uf NOT IN (:...ufsExcluidas))',
+        {
+          ufsExcluidas: Array.isArray(filters.ufsExcluidas)
+            ? filters.ufsExcluidas
+            : [filters.ufsExcluidas],
+        },
+      )
+    }
+
     if (filters.municipio) {
       builder.andWhere('establishment.municipio IN (:...municipio)', {
         municipio: Array.isArray(filters.municipio)
@@ -234,6 +278,17 @@ export class ExportacaoProcessor {
           ? filters.cnaeFiscalPrincipal
           : [filters.cnaeFiscalPrincipal],
       })
+    }
+
+    if (filters.cnaesExcluidos) {
+      builder.andWhere(
+        '(establishment.cnae_fiscal_principal IS NULL OR establishment.cnae_fiscal_principal NOT IN (:...cnaesExcluidos))',
+        {
+          cnaesExcluidos: Array.isArray(filters.cnaesExcluidos)
+            ? filters.cnaesExcluidos
+            : [filters.cnaesExcluidos],
+        },
+      )
     }
 
     if (filters.identificadorMatrizFilial) {
@@ -301,9 +356,15 @@ export class ExportacaoProcessor {
       )
     }
 
-    const [sql, parameters] = builder
-      .orderBy('establishment.cnpj')
-      .getQueryAndParameters()
+    builder
+      .orderBy('md5(establishment.cnpj::text) COLLATE "C"', 'ASC')
+      .addOrderBy('establishment.cnpj', 'ASC')
+
+    if (job.limite_registros !== null) {
+      builder.limit(job.limite_registros)
+    }
+
+    const [sql, parameters] = builder.getQueryAndParameters()
 
     const stream = client.query(
       new QueryStream(sql, parameters, {
@@ -315,22 +376,26 @@ export class ExportacaoProcessor {
     let batch: string[] = []
 
     try {
-      output.write(this.csv.cabecalho(columns))
+      if (job.formato === 'CSV') {
+        output.write(this.csv.cabecalho(columns))
+      }
 
       for await (const row of stream) {
-        if (
-          !output.write(
-            this.csv.linha(columns, {
-              cnpj: String(row.cnpj),
-              empresa: row.company as Record<string, unknown>,
-              estabelecimento: row.establishment as Record<string, unknown>,
-            }),
-          )
-        ) {
+        const cnpj = String(row.cnpj)
+        const line =
+          job.formato === 'TXT'
+            ? this.txt.linha(cnpj)
+            : this.csv.linha(columns, {
+                cnpj,
+                empresa: row.company as Record<string, unknown>,
+                estabelecimento: row.establishment as Record<string, unknown>,
+              })
+
+        if (!output.write(line)) {
           await once(output, 'drain')
         }
 
-        batch.push(String(row.cnpj))
+        batch.push(cnpj)
         count++
 
         if (batch.length >= 1000) {
@@ -351,7 +416,9 @@ export class ExportacaoProcessor {
         await file.close()
       }
 
-      if ((await stat(tmp)).size < 1) throw new Error('Arquivo vazio')
+      if (job.formato === 'CSV' && (await stat(tmp)).size < 1) {
+        throw new Error('Arquivo vazio')
+      }
       await rename(tmp, final)
 
       await this.uow.transaction(async (transaction) => {
@@ -391,7 +458,7 @@ export class ExportacaoProcessor {
                finalizada_em = $4,
                atualizada_em = $4
            WHERE id = $1`,
-          [job.id, count, `${job.id}.csv`, finished],
+          [job.id, count, `${job.id}.${extension}`, finished],
         )
       })
     } catch (error) {
@@ -430,6 +497,8 @@ export class ExportacaoProcessor {
     await Promise.all([
       unlink(join(root(), `${id}.csv.part`)).catch(() => undefined),
       unlink(join(root(), `${id}.csv`)).catch(() => undefined),
+      unlink(join(root(), `${id}.txt.part`)).catch(() => undefined),
+      unlink(join(root(), `${id}.txt`)).catch(() => undefined),
     ])
   }
 

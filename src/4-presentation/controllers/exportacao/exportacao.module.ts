@@ -10,6 +10,8 @@ import { GetItensExportacaoQueryHandler } from '@/2-application/exportacao/queri
 import { CancelarExportacaoCommandValidator } from '@/2-application/exportacao/commands/cancelar-exportacao/cancelar-exportacao.validator'
 import { ReprocessarExportacaoCommandHandler } from '@/2-application/exportacao/commands/reprocessar-exportacao/reprocessar-exportacao.command'
 import { ReprocessarExportacaoCommandValidator } from '@/2-application/exportacao/commands/reprocessar-exportacao/reprocessar-exportacao.validator'
+import { ExcluirExportacaoCommandHandler } from '@/2-application/exportacao/commands/excluir-exportacao/excluir-exportacao.command'
+import { ExcluirExportacaoCommandValidator } from '@/2-application/exportacao/commands/excluir-exportacao/excluir-exportacao.validator'
 
 @Module({
   controllers: [ExportacaoController],
@@ -20,6 +22,8 @@ import { ReprocessarExportacaoCommandValidator } from '@/2-application/exportaca
     CancelarExportacaoCommandValidator,
     ReprocessarExportacaoCommandHandler,
     ReprocessarExportacaoCommandValidator,
+    ExcluirExportacaoCommandHandler,
+    ExcluirExportacaoCommandValidator,
     GetPreviaExportacaoQueryHandler,
     GetExportacoesQueryHandler,
     GetExportacaoQueryHandler,

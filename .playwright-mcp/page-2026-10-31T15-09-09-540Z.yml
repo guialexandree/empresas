@@ -1,0 +1,82 @@
+- generic [ref=f8e3]:
+  - complementary [ref=f8e4]:
+    - link "Ir para empresas" [ref=f8e5] [cursor=pointer]:
+      - /url: /companies
+      - generic [ref=f8e6]:
+        - text: c
+        - generic [ref=f8e7]: "n"
+      - generic [ref=f8e8]:
+        - text: cadastro
+        - generic [ref=f8e9]: nacional
+    - navigation "Navegação principal" [ref=f8e10]:
+      - link "01 Empresas" [ref=f8e11] [cursor=pointer]:
+        - /url: /companies
+        - generic [ref=f8e12]: "01"
+        - text: Empresas
+      - link "02 Estabelecimentos" [ref=f8e13] [cursor=pointer]:
+        - /url: /establishments
+        - generic [ref=f8e14]: "02"
+        - text: Estabelecimentos
+      - link "03 Importações" [ref=f8e15] [cursor=pointer]:
+        - /url: /imports
+        - generic [ref=f8e16]: "03"
+        - text: Importações
+      - link "04 Exportações" [ref=f8e17] [cursor=pointer]:
+        - /url: /exports
+        - generic [ref=f8e18]: "04"
+        - text: Exportações
+  - generic [ref=f8e19]:
+    - banner [ref=f8e20]:
+      - generic [ref=f8e21]:
+        - generic [ref=f8e22]: BASE DE DADOS
+        - generic [ref=f8e23]: /
+        - generic [ref=f8e24]: PAINEL LOCAL
+    - main [ref=f8e25]:
+      - generic [ref=f8e26]:
+        - generic [ref=f8e28]:
+          - paragraph [ref=f8e29]: OPERAÇÕES — 03 / 04
+          - heading "Importações." [level=1] [ref=f8e30]
+          - paragraph [ref=f8e31]: Envie uma competência, acompanhe o processamento e gerencie a base publicada.
+        - region [ref=f8e33]:
+          - generic [ref=f8e35]:
+            - text: NOVA COMPETÊNCIA
+            - heading "Enviar arquivo" [level=2] [ref=f8e36]
+          - paragraph [ref=f8e37]: Selecione o ZIP externo que contém os arquivos de empresas e estabelecimentos. O processamento ocorre na API após o envio.
+          - generic [ref=f8e38]:
+            - generic [ref=f8e39]:
+              - generic [ref=f8e40]:
+                - generic [ref=f8e41]: Competência
+                - textbox "Competência" [ref=f8e42]:
+                  - /placeholder: AAAA-MM
+              - generic [ref=f8e43]:
+                - generic [ref=f8e44]: Arquivo ZIP externo
+                - button "Arquivo ZIP externo" [ref=f8e45]
+            - generic [ref=f8e46]:
+              - generic [ref=f8e47]: O arquivo pode ser grande; mantenha esta aba aberta durante o envio.
+              - button "Registrar importação ↗" [ref=f8e48] [cursor=pointer]
+        - generic [ref=f8e49]:
+          - generic [ref=f8e50]:
+            - generic [ref=f8e51]:
+              - text: LINHA DO TEMPO
+              - heading "Histórico de importações 1" [level=2] [ref=f8e52]:
+                - text: Histórico de importações
+                - generic [ref=f8e53]: "1"
+            - button "↻ Atualizar" [ref=f8e54] [cursor=pointer]
+          - table [ref=f8e56]:
+            - rowgroup [ref=f8e57]:
+              - row [ref=f8e58]:
+                - columnheader "COMPETÊNCIA" [ref=f8e59]
+                - columnheader "STATUS" [ref=f8e60]
+                - columnheader "EMPRESAS" [ref=f8e61]
+                - columnheader "ESTABELECIMENTOS" [ref=f8e62]
+                - columnheader "CRIADA EM" [ref=f8e63]
+                - columnheader [ref=f8e64]
+            - rowgroup [ref=f8e65]:
+              - row [ref=f8e66]:
+                - cell "2026-10" [ref=f8e67]
+                - cell "Concluída" [ref=f8e68]
+                - cell "70.517.437" [ref=f8e70]
+                - cell "73.809.379" [ref=f8e71]
+                - cell "30/10/2026, 12:19" [ref=f8e72]
+                - cell [ref=f8e73]:
+                  - button "Detalhes da importação 2026-10" [ref=f8e74] [cursor=pointer]: ↗

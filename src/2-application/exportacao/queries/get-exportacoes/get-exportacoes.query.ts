@@ -14,6 +14,7 @@ export class GetExportacoesQueryHandler implements IQueryHandler<GetExportacoesQ
         filtros: true,
         formato: true,
         colunas: true,
+        limiteRegistros: true,
         competencia: true,
         totalRegistros: true,
         progresso: true,
@@ -32,8 +33,12 @@ export class GetExportacoesQueryHandler implements IQueryHandler<GetExportacoesQ
       filtros: row.filtros,
       formato: row.formato,
       colunas: row.colunas,
+      limite_registros: row.limiteRegistros,
       competencia: row.competencia,
-      total_registros: row.totalRegistros,
+      total_registros:
+        row.status === StatusExportacao.COMPLETED
+          ? Number(row.totalRegistros)
+          : null,
       progresso: row.progresso,
       arquivo_disponivel:
         row.arquivo !== null && row.status === StatusExportacao.COMPLETED,

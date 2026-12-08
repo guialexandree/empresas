@@ -9,6 +9,8 @@ import { CreateEstabelecimentoLocal1761700000006 } from '@/3-infra/migrations/17
 import { CreateImportacoes1761700000007 } from '@/3-infra/migrations/1761700000007-create-importacoes'
 import { CreateExportacoes1761700000008 } from '@/3-infra/migrations/1761700000008-create-exportacoes'
 import { CreateExportacaoItens1761700000009 } from '@/3-infra/migrations/1761700000009-create-exportacao-itens'
+import { IndexEstabelecimentosOrdemDistribuida1761700000010 } from '@/3-infra/migrations/1761700000010-index-estabelecimentos-ordem-distribuida'
+import { AddLimiteRegistrosExportacoes1761700000011 } from '@/3-infra/migrations/1761700000011-add-limite-registros-exportacoes'
 import { ExportacaoEntity } from '@/3-infra/database/typeorm/entities/exportacao.entity'
 import { ItemExportacaoEntity } from '@/3-infra/database/typeorm/entities/item-exportacao.entity'
 import { ImportacaoEntity } from '@/3-infra/database/typeorm/entities/importacao.entity'
@@ -41,6 +43,8 @@ export const dataSource = new DataSource({
     CreateImportacoes1761700000007,
     CreateExportacoes1761700000008,
     CreateExportacaoItens1761700000009,
+    IndexEstabelecimentosOrdemDistribuida1761700000010,
+    AddLimiteRegistrosExportacoes1761700000011,
   ],
   extra: { max: 20 },
 })

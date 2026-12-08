@@ -50,4 +50,17 @@ describe('invariantes do domínio', () => {
     exportacao.concluir('job.csv', 1, new Date())
     expect(exportacao.status).toBe(StatusExportacao.COMPLETED)
   })
+
+  it('aceita TXT como formato de exportação', () => {
+    const exportacao = Exportacao.criar({
+      id: 'txt-job',
+      filtros: {},
+      formato: 'TXT',
+      competencia: '2026-10',
+      totalRegistros: 1000,
+      criadaEm: new Date(),
+    })
+
+    expect(exportacao.formato).toBe('TXT')
+  })
 })

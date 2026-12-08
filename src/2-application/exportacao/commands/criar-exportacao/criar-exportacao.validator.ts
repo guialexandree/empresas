@@ -21,7 +21,7 @@ export class CriarExportacaoCommandValidator
       'Filtros inválidos.',
     )
     this.string('format', (command) => command.data.format).must(
-      (format) => format === 'CSV',
+      (format) => format === 'CSV' || format === 'TXT',
       'Formato de exportação inválido.',
     )
     this.number(
@@ -33,9 +33,19 @@ export class CriarExportacaoCommandValidator
         (Number.isSafeInteger(days) && days >= 1 && days <= 36500),
       'excludeExportedWithinDays deve ser inteiro entre 1 e 36500.',
     )
-    this.object('columns', (command) => command.data.columns).must(
-      (columns) => this.csv.colunasValidas(columns),
-      'Colunas inválidas.',
+    this.number('maxRecords', (command) => command.data.maxRecords).must(
+      (limit) =>
+        limit == null ||
+        (Number.isSafeInteger(limit) && limit >= 1 && limit <= 2147483647),
+      'maxRecords deve ser inteiro entre 1 e 2147483647.',
+    )
+    this.object('columns', (command) => command.data).must(
+      (data) =>
+        data != null &&
+        this.csv.colunasValidas(data.columns) &&
+        (data.format !== 'TXT' ||
+          (data.columns.length === 1 && data.columns[0] === 'cnpj')),
+      'Colunas inválidas para o formato selecionado.',
     )
   }
 

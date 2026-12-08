@@ -1,0 +1,106 @@
+- generic [ref=f22e3]:
+  - complementary [ref=f22e4]:
+    - link "Ir para empresas" [ref=f22e5] [cursor=pointer]:
+      - /url: /companies
+      - generic [ref=f22e6]:
+        - text: c
+        - generic [ref=f22e7]: "n"
+      - generic [ref=f22e8]:
+        - text: cadastro
+        - generic [ref=f22e9]: nacional
+    - generic [ref=f22e10]: EXPLORAR DADOS
+    - navigation "Navegação principal" [ref=f22e11]:
+      - link "01 Empresas ↗" [ref=f22e12] [cursor=pointer]:
+        - /url: /companies
+        - generic [ref=f22e13]: "01"
+        - text: Empresas
+        - generic [ref=f22e14]: ↗
+      - link "02 Estabelecimentos ↗" [ref=f22e15] [cursor=pointer]:
+        - /url: /establishments
+        - generic [ref=f22e16]: "02"
+        - text: Estabelecimentos
+        - generic [ref=f22e17]: ↗
+      - link "03 Importações ↗" [ref=f22e18] [cursor=pointer]:
+        - /url: /imports
+        - generic [ref=f22e19]: "03"
+        - text: Importações
+        - generic [ref=f22e20]: ↗
+      - link "04 Exportações ↗" [ref=f22e21] [cursor=pointer]:
+        - /url: /exports
+        - generic [ref=f22e22]: "04"
+        - text: Exportações
+        - generic [ref=f22e23]: ↗
+    - generic [ref=f22e24]:
+      - generic [ref=f22e25]: AMBIENTE LOCAL
+      - paragraph [ref=f22e27]: Dados Abertos do CNPJConsulta e operação em um só lugar.
+      - text: © 2026 · cadastro nacional
+  - generic [ref=f22e28]:
+    - banner [ref=f22e29]:
+      - generic [ref=f22e30]:
+        - generic [ref=f22e31]: BASE DE DADOS
+        - generic [ref=f22e32]: /
+        - generic [ref=f22e33]: PAINEL LOCAL
+      - generic [ref=f22e34]: Receita Federal · Dados Abertos
+    - main [ref=f22e38]:
+      - generic [ref=f22e39]:
+        - generic [ref=f22e40]:
+          - generic [ref=f22e41]:
+            - paragraph [ref=f22e42]: CATÁLOGO OFICIAL — 01 / 04
+            - heading "Empresas." [level=1] [ref=f22e43]
+            - paragraph [ref=f22e44]: Explore os dados das pessoas jurídicas da competência publicada.
+          - generic [ref=f22e46]: "01"
+        - region [ref=f22e48]:
+          - generic [ref=f22e49]:
+            - generic [ref=f22e50]:
+              - text: PESQUISA AVANÇADA
+              - heading "Encontre o registro certo" [level=2] [ref=f22e51]
+            - generic [ref=f22e52]: EMP / BASE
+          - generic [ref=f22e53]:
+            - generic [ref=f22e54]:
+              - generic [ref=f22e55]:
+                - generic [ref=f22e56]:
+                  - generic [ref=f22e57]: Razão social
+                  - textbox "Razão social" [ref=f22e58]:
+                    - /placeholder: "Ex.: comércio nacional"
+                - generic [ref=f22e59]:
+                  - generic [ref=f22e60]: CNPJ
+                  - textbox "CNPJ" [ref=f22e61]:
+                    - /placeholder: 14 dígitos
+                - generic [ref=f22e62]:
+                  - generic [ref=f22e63]: UF
+                  - textbox "UF" [ref=f22e64]:
+                    - /placeholder: SP, RJ
+                - generic [ref=f22e65]:
+                  - generic [ref=f22e66]: Nome fantasia
+                  - textbox "Nome fantasia" [ref=f22e67]:
+                    - /placeholder: Nome do estabelecimento
+              - group [ref=f22e68]:
+                - generic "Mais filtros +" [ref=f22e69] [cursor=pointer]:
+                  - text: Mais filtros
+                  - generic [ref=f22e70]: +
+                - option "Qualquer" [selected]
+                - option "Matriz"
+                - option "Filial"
+                - option "Qualquer" [selected]
+                - option "Sim"
+                - option "Não"
+                - option "Qualquer" [selected]
+                - option "Sim"
+                - option "Não"
+            - generic [ref=f22e71]:
+              - button "Limpar filtros" [ref=f22e72] [cursor=pointer]
+              - button "↗ Buscar empresas" [ref=f22e73] [cursor=pointer]:
+                - generic [ref=f22e74]: ↗
+                - text: Buscar empresas
+        - region [ref=f22e75]:
+          - generic [ref=f22e76]:
+            - generic [ref=f22e77]:
+              - text: RESULTADOS DA CONSULTA
+              - heading "Registros encontrados —" [level=2] [ref=f22e78]:
+                - text: Registros encontrados
+                - generic [ref=f22e79]: —
+            - button "↻ Atualizar" [ref=f22e80] [cursor=pointer]
+          - generic [ref=f22e81]:
+            - generic [ref=f22e82]: ⌕
+            - heading "Comece pelos filtros" [level=3] [ref=f22e83]
+            - paragraph [ref=f22e84]: Informe ao menos um critério ou faça uma busca geral.

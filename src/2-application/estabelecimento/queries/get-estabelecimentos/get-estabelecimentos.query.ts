@@ -32,6 +32,13 @@ export class GetEstabelecimentosQueryHandler implements IQueryHandler<GetEstabel
       builder.andWhere('company.cnpj_basico = :cnpjBasico', {
         cnpjBasico: filters.cnpjBasico,
       })
+    if (filters.prefixoCnpjBasicoExcluido)
+      builder.andWhere(
+        'company.cnpj_basico NOT LIKE :prefixoCnpjBasicoExcluido',
+        {
+          prefixoCnpjBasicoExcluido: `${filters.prefixoCnpjBasicoExcluido}%`,
+        },
+      )
     if (filters.razaoSocial)
       builder.andWhere("company.razao_social ILIKE :razaoSocial ESCAPE '\\'", {
         razaoSocial: `%${String(filters.razaoSocial).replace(/[\\%_]/g, '\\$&')}%`,
@@ -51,6 +58,15 @@ export class GetEstabelecimentosQueryHandler implements IQueryHandler<GetEstabel
       builder.andWhere('establishment.uf IN (:...uf)', {
         uf: Array.isArray(filters.uf) ? filters.uf : [filters.uf],
       })
+    if (filters.ufsExcluidas)
+      builder.andWhere(
+        '(establishment.uf IS NULL OR establishment.uf NOT IN (:...ufsExcluidas))',
+        {
+          ufsExcluidas: Array.isArray(filters.ufsExcluidas)
+            ? filters.ufsExcluidas
+            : [filters.ufsExcluidas],
+        },
+      )
     if (filters.municipio)
       builder.andWhere('establishment.municipio IN (:...municipio)', {
         municipio: Array.isArray(filters.municipio)
@@ -69,6 +85,15 @@ export class GetEstabelecimentosQueryHandler implements IQueryHandler<GetEstabel
           ? filters.cnaeFiscalPrincipal
           : [filters.cnaeFiscalPrincipal],
       })
+    if (filters.cnaesExcluidos)
+      builder.andWhere(
+        '(establishment.cnae_fiscal_principal IS NULL OR establishment.cnae_fiscal_principal NOT IN (:...cnaesExcluidos))',
+        {
+          cnaesExcluidos: Array.isArray(filters.cnaesExcluidos)
+            ? filters.cnaesExcluidos
+            : [filters.cnaesExcluidos],
+        },
+      )
     if (filters.identificadorMatrizFilial)
       builder.andWhere(
         'establishment.identificador_matriz_filial IN (:...matrizFilial)',
@@ -107,7 +132,8 @@ export class GetEstabelecimentosQueryHandler implements IQueryHandler<GetEstabel
       .select('COUNT(*)', 'total')
       .getRawOne<{ total: string }>()
     const rows = await builder
-      .orderBy('establishment.cnpj')
+      .orderBy('md5(establishment.cnpj::text) COLLATE "C"', 'ASC')
+      .addOrderBy('establishment.cnpj', 'ASC')
       .limit(tamanhoPagina)
       .offset((pagina - 1) * tamanhoPagina)
       .getMany()

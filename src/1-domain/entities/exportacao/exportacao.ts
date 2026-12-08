@@ -19,7 +19,10 @@ export class Exportacao extends BaseEntity<string> {
         Validator.campo('competencia', props.competencia)
           .required()
           .matches(/^\d{4}-(0[1-9]|1[0-2])$/),
-        Validator.campo('formato', props.formato).equals('CSV'),
+        Validator.campo(
+          'formato',
+          props.formato === 'CSV' || props.formato === 'TXT',
+        ).true('Formato de exportação inválido.'),
       ),
     )
     return new Exportacao({
@@ -39,7 +42,7 @@ export class Exportacao extends BaseEntity<string> {
   get filtros(): Record<string, unknown> {
     return { ...this.props.filtros }
   }
-  get formato(): 'CSV' {
+  get formato(): 'CSV' | 'TXT' {
     return this.props.formato
   }
   get competencia(): string {

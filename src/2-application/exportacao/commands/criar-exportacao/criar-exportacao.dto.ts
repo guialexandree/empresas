@@ -3,6 +3,7 @@ import { FiltrosExportacaoDto } from '@/2-application/exportacao/queries/get-pre
 export interface CriarExportacaoDto {
   filters: FiltrosExportacaoDto
   excludeExportedWithinDays?: number
-  format: 'CSV'
+  maxRecords?: number
+  format: 'CSV' | 'TXT'
   columns: string[]
 }
